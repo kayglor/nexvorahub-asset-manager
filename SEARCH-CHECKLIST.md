@@ -18,5 +18,5 @@ Still to do, in order (needs your accounts, so I cannot do them):
    rank pages other sites link to.
 6. Later: one static page per search intent (asset register valuation, keep or repair or replace calculator, ISO 55001 self-assessment)
    with real worked examples; each gets its own entry in sitemap.xml.
-7. Before going public: replace the interim LinkedIn link (build with AM_LINKEDIN=<your page URL> python3 build.py),
+7. Before going public: replace the interim LinkedIn link (build with AM_LINKEDIN=https://www.linkedin.com/in/kayode-akintayo-cfm/ python3 build.py (already used)),
    and have the legal and privacy pages reviewed by a lawyer for your company name and jurisdiction.
