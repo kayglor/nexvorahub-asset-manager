@@ -11,26 +11,3 @@ Done: own GitHub repo (kayglor/nexvorahub-asset-manager), GitHub Pages with cust
 Not done: images and scanned PDFs are filed as evidence only (no OCR). Reading them would need a text-recognition library hosted with the site, and recognised numbers can be wrong.
 
 Build: `AM_LINKEDIN=https://www.linkedin.com/in/kayode-akintayo-cfm/ python3 build.py`, then `node test.js` (and `--real`).
-
-## Compliance profile and continual improvement (December 2026)
-
-The Standards tab follows the Regional Asset Management Compliance Template, sections A to H:
-site profiles (A), jurisdiction profile and the region's six localisation checks per country (B),
-asset system profiles per class (C), the full obligations register with authority, cited frequency,
-source version, reviewer, next review, and gap / action / priority / due / status (D), the global
-standard crosswalk (E), asset-class screening prompts (F), assurance and change-control measures (G)
-and the source verification log (H).
-
-Continual improvement (ISO 55001 clause 10): every gap raises a finding with a stable ID; each takes a
-root cause, corrective action, owner, due date and effectiveness check. Review triggers raise findings
-until a review is recorded. "Record this review" saves a version, and the compliance assurance index is
-charted across reviews.
-
-Exports: "Compliance profile (Word)" lays the profile out like the template; the Excel workbook adds
-sheets A, B, C, E, G, H, Improvement actions and Review history; the PDF report and PowerPoint include it.
-
-Fix: acomp, cmp and arep are now in the initial state, so Standards decisions, Compare inputs and report
-options reload with the page (they were saved but not restored).
-
-The engine change is `upgrade/apply_compliance_upgrade.py` + `upgrade/compliance_addon.js`: run it on the
-Studio's app.html and on shell.html before build.py, or the next build will drop it.
