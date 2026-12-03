@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-/AHq95ebniw+trf5XOaTYI/n5PHnnj8s6RT1qM0t0cg='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' blob: data:; base-uri 'none'; object-src 'none'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-os07sokK7aNC3kjLgrJ9HPrYiM2KBnx/T6GvzRs6AD8=' 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' blob: data:; base-uri 'none'; object-src 'none'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Asset Valuation and Management Tool – NexvoraHub Asset Manager</title>
@@ -1986,6 +1986,29 @@ async function mp4Audio(buf) { // AAC-LC through WebCodecs, or null when this br
   const L = buf.getChannelData(0), R = buf.getChannelData(1), N = buf.length, step = 8192; for (let i = 0; i < N; i += step) { const m = Math.min(step, N - i), d = new Float32Array(m * 2); d.set(L.subarray(i, i + m), 0); d.set(R.subarray(i, i + m), m); const ad = new AudioData({ format: 'f32-planar', sampleRate: sr, numberOfFrames: m, numberOfChannels: 2, timestamp: Math.round(i / sr * 1e6), data: d }); enc.encode(ad); ad.close(); if (enc.encodeQueueSize > 16) await new Promise(r => setTimeout(r, 0)); if (err) return null; }
   await enc.flush(); enc.close(); if (err || !desc || !out.length) return null; return { samples: out, desc, sr, ch: 2, frames: out.length * 1024 };
 }
+/* ---------- voice inside the MP4: Kokoro-82M (Apache-2.0) text-to-speech, self-hosted in /tts and run in this browser ---------- */
+let mp4TtsId = 0;
+function mp4Say(w, texts, voice) { // one slide's lines, spoken in worker w; resolves to the clips
+  return new Promise((res, rej) => {
+    const id = ++mp4TtsId, clips = []; let sr = 24000;
+    const on = ev => { const d = ev.data; if (d.id !== id) return; if (d.err) { w.removeEventListener('message', on); rej(new Error(d.err)); } else if (d.done) { w.removeEventListener('message', on); res({ clips, sr }); } else { clips.push(d.audio); sr = d.sr; } };
+    w.addEventListener('message', on); w.onerror = e => rej(new Error(e.message || 'voice worker failed')); w.postMessage({ id, texts, voice });
+  });
+}
+async function mp4Speak(slides, voice, progress) { // up to 3 workers (one CPU thread each) share the slides; shortcut: no more, each holds ~300 MB
+  const out = new Array(slides.length), nw = Math.max(1, Math.min(3, (navigator.hardwareConcurrency || 2) - 1, slides.length)), ws = []; let next = 0, done = 0, sr = 24000;
+  try {
+    for (let k = 0; k < nw; k++) ws.push(new Worker(new URL('tts/worker.js', location.href), { type: 'module' }));
+    await Promise.all(ws.map(async w => { for (;;) { const i = next++; if (i >= slides.length) return; const r = await mp4Say(w, slides[i].say, voice); sr = r.sr;
+      const parts = []; r.clips.forEach(c => parts.push(c, new Float32Array(Math.round(r.sr * 0.3)))); const n = parts.reduce((a, p) => a + p.length, 0), all = new Float32Array(n); let o = 0; parts.forEach(p => { all.set(p, o); o += p.length; }); out[i] = { pcm: all, len: n / r.sr }; if (progress) progress('voice', ++done, slides.length); } }));
+  } finally { ws.forEach(w => w.terminate()); }
+  out.sr = sr; return out;
+}
+async function mp4Mix(music, vc, durs, gain) { // music under the voice; each slide's speech starts shortly after the slide appears
+  const ctx = new OfflineAudioContext(2, music.length, music.sampleRate), ms = ctx.createBufferSource(), g = ctx.createGain(); ms.buffer = music; g.gain.value = gain; ms.connect(g); g.connect(ctx.destination); ms.start(0);
+  let t = 0; vc.forEach((c, i) => { const b = ctx.createBuffer(1, c.pcm.length, vc.sr); b.getChannelData(0).set(c.pcm); const s = ctx.createBufferSource(); s.buffer = b; s.connect(ctx.destination); s.start(t + 0.4); t += durs[i]; });
+  return ctx.startRendering();
+}
 async function amMp4(C, progress, opt) {
   opt = opt || {}; if (typeof VideoEncoder === 'undefined' || typeof VideoFrame === 'undefined') throw new Error('This browser cannot encode video. Use a current Chrome, Edge or Safari.');
   const slides = mp4Script(mp4Slides(C), C), bc = document.createElement('canvas'), cv = document.createElement('canvas'); bc.width = cv.width = MP4_W; bc.height = cv.height = MP4_H; const bx = bc.getContext('2d'), ctx = cv.getContext('2d');
@@ -1993,14 +2016,16 @@ async function amMp4(C, progress, opt) {
   let cfg = null; for (const codec of ['avc1.42001f', 'avc1.4d001f', 'avc1.640028']) { const c = { codec, width: MP4_W, height: MP4_H, bitrate: 1500000, framerate: 1, avc: { format: 'avc' } }; try { const r = await VideoEncoder.isConfigSupported(c); if (r.supported) { cfg = c; break; } } catch (e) { /* try the next */ } }
   if (!cfg) throw new Error('This browser has no H.264 video encoder. Use a current Chrome, Edge or Safari.');
   const out = []; let desc = null, err = null; const enc = new VideoEncoder({ output: (ch, meta) => { const d = new Uint8Array(ch.byteLength); ch.copyTo(d); out.push({ data: d, key: ch.type === 'key' }); if (meta && meta.decoderConfig && meta.decoderConfig.description) desc = mp4Desc(meta.decoderConfig.description); }, error: e => { err = e; } });
-  enc.configure(cfg); let ts = 0; const durs = slides.map(mp4Dur), total = durs.reduce((a, b) => a + b, 0);
+  if (opt.embed === '1') slides.forEach(sl => { sl.say = sl.say.slice(0, 2); }); // executive-summary length: on-device speech runs slower than real time
+  let vc = null, noVoice = false; if (opt.embed === '1') { try { vc = await mp4Speak(slides, opt.voice === 'male' ? 'am_michael' : 'af_heart', progress); } catch (e) { console.error(e); noVoice = true; } }
+  enc.configure(cfg); let ts = 0; const durs = slides.map((sl, i) => vc ? Math.max(mp4Dur(sl), Math.ceil(vc[i].len + 1.5)) : mp4Dur(sl)), total = durs.reduce((a, b) => a + b, 0);
   for (let i = 0; i < slides.length; i++) {
     if (progress) progress('slide', i + 1, slides.length); await mp4Draw(bx, slides[i], i, slides.length);
     for (let s = 0; s < durs[i]; s++) { ctx.drawImage(bc, 0, 0); mp4Caption(ctx, mp4SayAt(slides[i], s, durs[i])); const fr = new VideoFrame(cv, { timestamp: ts * 1e6, duration: 1e6 }); enc.encode(fr, { keyFrame: s === 0 }); fr.close(); ts++; if (enc.encodeQueueSize > 8) await new Promise(r => setTimeout(r, 0)); if (err) throw err; }
   }
   await enc.flush(); enc.close(); if (err) throw err; if (!desc || !out.length) throw new Error('The browser produced no video data.');
-  let audio = null, noMusic = false; if (!(opt.music === '0' || opt.music === false)) { if (progress) progress('music', 0, 0); try { audio = await mp4Audio(await mp4Music(total + 1)); } catch (e) { console.error(e); } if (!audio) noMusic = true; }
-  const bytes = mp4Mux(out, desc, MP4_W, MP4_H, 1000, audio); bytes.noMusic = noMusic; return bytes;
+  const musicOn = !(opt.music === '0' || opt.music === false); let audio = null, noMusic = false; if (musicOn || vc) { if (progress) progress('music', 0, 0); try { const mu = await mp4Music(total + 1); audio = await mp4Audio(vc ? await mp4Mix(mu, vc, durs, musicOn ? 0.28 : 0) : mu); } catch (e) { console.error(e); } if (!audio) noMusic = true; }
+  const bytes = mp4Mux(out, desc, MP4_W, MP4_H, 1000, audio); bytes.noMusic = noMusic; bytes.noVoice = noVoice; return bytes;
 }
 /* ---------- live presentation: the same slides and script, spoken by a male or female voice of this device, over the music ---------- */
 const AM_MALE = /\b(daniel|alex|fred|tom|oliver|arthur|george|james|mark|david|ryan|guy|male|rishi|aaron|gordon|bruce|lee|reed|eddy|rocko|ralph|junior|albert)\b/i, AM_FEMALE = /\b(samantha|karen|moira|victoria|tessa|serena|fiona|kate|zira|susan|female|jenny|aria|ava|allison|catherine|nicky|martha|sandy|shelley|flo|grandma|joelle|amelie|libby|sonia|hazel|emma)\b/i;
@@ -2021,15 +2046,17 @@ async function amPresent() {
   for (let i = 0; i < slides.length && live; i++) { await mp4Draw(bx, slides[i], i, slides.length); skipNow = false; for (const t of slides[i].say) { if (!live || skipNow) break; ctx.drawImage(bc, 0, 0); mp4Caption(ctx, t); await speak(t); } }
   if (live) end();
 }
+// Voice file for tools/voiced.swift: when each slide starts and ends, and what is said, so a male or female voice can be laid over the MP4.
+function amNarration(C) { const sl = mp4Script(mp4Slides(C), C); let t = 0; return JSON.stringify({ voice: (S.mp4 || {}).voice === 'male' ? 'male' : 'female', slides: sl.map(x => { const d = mp4Dur(x), o = { start: t, dur: d, say: x.say }; t += d; return o; }) }, null, 1); }
 let amMp4Busy = false;
 async function amDownloadMp4() {
   if (amMp4Busy) return; const C = amCalc(); if (!C || C.error) { toast('Add data first'); return; } amMp4Busy = true;
-  try { const b = await amMp4(C, (k, i, n) => toast(k === 'slide' ? `Making the video: slide ${i} of ${n}…` : 'Composing the music track…'), S.mp4 || {}); await save((S.project.ref || 'asset-review').replace(/[\\/:*?"<>|]+/g, '_') + '-presentation.mp4', b, 'MP4 presentation'); if (b.noMusic) toast('Saved without music: this browser cannot encode audio. Use a current Chrome or Edge for the music track.'); }
+  try { const b = await amMp4(C, (k, i, n) => toast(k === 'slide' ? `Making the video: slide ${i} of ${n}…` : k === 'voice' ? `Speaking: slide ${i} of ${n} (the first time loads the voice model)…` : 'Mixing the music and voice track…'), S.mp4 || {}); await save((S.project.ref || 'asset-review').replace(/[\\/:*?"<>|]+/g, '_') + '-presentation.mp4', b, 'MP4 presentation'); const nm = (S.project.ref || 'asset-review').replace(/[\\/:*?"<>|]+/g, '_') + '-narration.json'; await save(nm, amNarration(C), 'Voice script'); if (b.noVoice) toast('The voice could not be made in this browser, so the video has music and captions only. Use a current desktop Chrome or Edge.'); else if (b.noMusic) toast('Saved without music: this browser cannot encode audio. Use a current Chrome or Edge for the music track.'); }
   catch (e) { console.error(e); toast(e && e.message ? e.message : 'The video could not be made'); } finally { amMp4Busy = false; }
 }
 
 /*MP4*/
-function amVideoCtl() { const o = S.mp4 || {}; return `<details class="mtr-in aa-np"><summary><b>Video presentation</b> – voice and music</summary><div class="grid">${fld('Voice for the live presentation', sel('mp4.voice', [{ v: 'female', t: 'Female voice' }, { v: 'male', t: 'Male voice' }], o.voice === 'male' ? 'male' : 'female'), 'Uses the voices installed on this device')}${fld('Background music', sel('mp4.music', [{ v: '1', t: 'On: futuristic, motivational' }, { v: '0', t: 'Off' }], o.music === '0' || o.music === false ? '0' : '1'))}</div><p class="note">The MP4 carries the music and a conversational, persuasive script as captions. Spoken voice plays in <b>Present with voice</b>: a browser cannot record its own voices into a file, so the voice is live rather than inside the MP4. Voices installed on your device are preferred; if only an online voice exists, your browser may send the spoken text to its maker.</p></details>`; }
+function amVideoCtl() { const o = S.mp4 || {}; return `<details class="mtr-in aa-np"><summary><b>Video presentation</b> – voice and music</summary><div class="grid">${fld('Voice for the live presentation', sel('mp4.voice', [{ v: 'female', t: 'Female voice' }, { v: 'male', t: 'Male voice' }], o.voice === 'male' ? 'male' : 'female'), 'Uses the voices installed on this device')}${fld('Voice inside the MP4', sel('mp4.embed', [{ v: '0', t: 'No: music and captions only' }, { v: '1', t: 'Yes: speak the script in the video' }], o.embed === '1' ? '1' : '0'), 'Open-source Kokoro voice made on your device: about 100 MB the first time, several minutes to make, two spoken lines per slide')}${fld('Background music', sel('mp4.music', [{ v: '1', t: 'On: futuristic, motivational' }, { v: '0', t: 'Off' }], o.music === '0' || o.music === false ? '0' : '1'))}</div><p class="note">The MP4 carries the music and a conversational, persuasive script as captions. Choose <b>Voice inside the MP4</b> to have the chosen male or female voice (open-source Kokoro, made on your device) speak the script over the music in the downloaded file. It needs a current desktop Chrome or Edge and loads about 100 MB the first time, then speaks a two-line summary per slide. Expect a few minutes. <b>Present with voice</b> uses your device's own voices instead. The download also gives a voice script for the Mac tool in tools/README.md. Voices installed on your device are preferred; if only an online voice exists, your browser may send the spoken text to its maker.</p></details>`; }
 const AM_PROF = 'nvx-am-profile';
 function amProfile() { try { const p = JSON.parse(localStorage.getItem(AM_PROF) || 'null'); return p && p.name && p.email ? p : null; } catch (e) { return null; } }
 function amProfileLine() { const p = amProfile(); return p ? `<p>Prepared by ${esc(p.name)}${p.org ? ', ' + esc(p.org) : ''}</p>` : ''; }

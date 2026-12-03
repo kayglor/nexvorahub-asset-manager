@@ -11,3 +11,7 @@ Done: own GitHub repo (kayglor/nexvorahub-asset-manager), GitHub Pages with cust
 Not done: images and scanned PDFs are filed as evidence only (no OCR). Reading them would need a text-recognition library hosted with the site, and recognised numbers can be wrong.
 
 Build: `AM_LINKEDIN=https://www.linkedin.com/in/kayode-akintayo-cfm/ python3 build.py`, then `node test.js` (and `--real`).
+
+## Voice inside the MP4
+
+`tts/` self-hosts Kokoro-82M (Apache-2.0) with kokoro-js, transformers.js and ONNX Runtime Web (single thread; GitHub Pages cannot send the headers threads need). Female `af_heart`, male `am_michael`. About 100 MB on first use, then cached. The app runs up to three workers, so a ~4 minute video takes roughly 4 minutes to voice on a modern laptop (about 8 with one). The CSP allows `'wasm-unsafe-eval'` and `worker-src 'self' blob:` only on the app page. Includes eSpeak NG (GPL-3.0) via the phonemizer package: source link on the licence page. The model is 92 MB, close to GitHub's 100 MB file limit.
