@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-+piRqIPRrx+8OBK8S7Fw+6ZhLlopELD/Jq5L+htlTAs=' 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' blob: data: https://mookehfmbvifgteypulc.supabase.co; base-uri 'none'; object-src 'none'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vpKtKABBTPRVWyDaZZXZLBp1woSnOD6bfVlT9GUir9E=' 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' blob: data: https://mookehfmbvifgteypulc.supabase.co; base-uri 'none'; object-src 'none'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Asset Valuation and Management Tool – NexvoraHub Asset Manager</title>
@@ -2199,6 +2199,14 @@ const amCloudLib = {
   newId: () => crypto.randomUUID()
 };
 const amLibA = () => amCloud() ? amCloudLib : amLocal;
+/* Copy what this device saved before the account existed (same email only, so a shared computer never uploads someone else's work). The device copy is kept. */
+const AM_IMP = 'nvx-am-imp', amImpDone = () => { try { return JSON.parse(localStorage.getItem(AM_IMP) || '[]'); } catch (e) { return []; } };
+async function amLibPending() { if (!amCloud() || !window.indexedDB) return null; try { const L = await amLocal.list(), done = amImpDone(); return { items: L.items.filter(x => !done.includes(x.id)), outs: L.outs }; } catch (e) { return null; } }
+async function amLibImport() {
+  const L = await amLibPending(); if (!L || !L.items.length) { toast('Nothing to copy.'); return; } let n = 0;
+  for (const it of L.items) { const st = await amLocal.state(it.id); if (!st) continue; const id = amCloudLib.newId(); await amCloudLib.put(Object.assign({}, it, { id }), st); for (const o of L.outs.filter(x => x.item === it.id)) await amCloudLib.putOut(id, o.name, await amLocal.getOut(o)); try { localStorage.setItem(AM_IMP, JSON.stringify(amImpDone().concat([it.id]))); } catch (e) { /* worst case it is offered again */ } n++; toast(`Copied ${n} of ${L.items.length}…`); }
+  toast(`Copied ${n} saved ${n === 1 ? 'analysis' : 'analyses'} into your account. The copies on this device are kept.`); amLibPaint();
+}
 const amCopyD = d => d ? Object.assign({}, d, { rows: d.rows }) : d;
 function amSnap() { return { project: Object.assign({}, S.project), assetCfg: S.assetCfg, energy: S.energy, adocs: S.adocs, adata: amCopyD(S.adata), adir: amCopyD(S.adir), afc: amCopyD(S.afc) }; }
 const amLibCur = () => S.lib && S.adata && S.libFile === S.adata.file ? S.lib : '';
@@ -2226,8 +2234,8 @@ async function amLibPaint() {
     <div style="margin:8px 0">${outs.filter(o => o.item === it.id).sort((a, b) => b.ts - a.ts).map(o => { const key = 'k' + k++; amLibMap[key] = o; return `<span style="display:inline-block;margin:2px 8px 2px 0"><button class="btn small" data-act="lib-dl:${key}">Download ${esc(o.name)}</button> <span class="note">${mb(o.size)}</span> <button class="btn small ghost" data-act="lib-delout:${key}" aria-label="Delete ${esc(o.name)}">✕</button></span>`; }).join('') || '<span class="note">No presentation or report files kept yet. Download one from the Reports tab while this analysis is open and it is kept here too.</span>'}</div>
     <button class="btn primary small" data-act="lib-open:${it.id}">Open this analysis</button> <button class="btn small ghost" data-act="lib-del:${it.id}">Delete</button></div>`).join('');
   let est = ''; if (!cloud) { try { if (navigator.storage && navigator.storage.estimate) { const e = await navigator.storage.estimate(); est = `<p class="note">This browser is using ${mb(e.usage)} of roughly ${mb(e.quota)} available for this site.</p>`; } } catch (x) { /* optional */ } }
-  const me = amRaw();
-  box.innerHTML = `<h3 style="margin-top:0">My library</h3><p class="note">${cloud ? `Stored privately in your account (${esc(me.email)}): only you can read it, from any device where you log in.` : `Kept in this browser on this device for ${esc(me ? me.name : '')} only, and never uploaded. <a href="#" data-act="gocloud">Create an account</a> to keep it online and use it on other devices.`} You can upload and analyse a new register at any time; saved ones stay here.</p>
+  const me = amRaw(), pend = cloud ? await amLibPending() : null, imp = pend && pend.items.length ? `<div class="callout aa-np"><b>${pend.items.length} saved ${pend.items.length === 1 ? 'analysis' : 'analyses'} found on this device</b> for ${esc(me.email)}. <button class="btn small primary" data-act="lib-import">Copy ${pend.items.length === 1 ? 'it' : 'them'} into my account</button> <span class="note">Your device copies stay where they are.</span></div>` : '';
+  box.innerHTML = `<h3 style="margin-top:0">My library</h3>${imp}<p class="note">${cloud ? `Stored privately in your account (${esc(me.email)}): only you can read it, from any device where you log in.` : `Kept in this browser on this device for ${esc(me ? me.name : '')} only, and never uploaded. <a href="#" data-act="gocloud">Create an account</a> to keep it online and use it on other devices.`} You can upload and analyse a new register at any time; saved ones stay here.</p>
   <div class="row aa-np"><label class="fld" style="flex:1;min-width:240px"><span>Name for the saved copy</span><input id="amLibName" value="${esc(can ? (items.find(x => x.id === cur) || {}).name || S.project.name || D.file : '')}"${can ? '' : ' disabled'}></label>
   <button class="btn primary" data-act="lib-save"${can ? '' : ' disabled'}>${cur ? 'Update the saved copy' : 'Save this analysis to my library'}</button><button class="btn" data-act="lib-new">Start a new analysis</button></div>${can ? '' : '<p class="note">Load a register on the Data tab to save it, or open one below.</p>'}
   <h4>Saved analyses (${items.length})</h4>${cards || '<p class="note">Nothing saved yet.</p>'}${est}${items.length ? '<p><button class="btn small ghost" data-act="lib-clear">Delete everything saved in my library</button></p>' : ''}<p class="note">${cloud ? 'Saved registers and files are not end-to-end encrypted: they sit in the NexvoraHub account database, protected by your login. ' : 'Anyone who can use this browser profile could open these files; the password only locks this tool. Clearing the site data in your browser removes the library. '}</p>`;
@@ -2235,7 +2243,8 @@ async function amLibPaint() {
 async function amLibAct(act, b) {
   const A = amLibA();
   try {
-    if (act === 'lib-save') { const it = await amLibSave((document.getElementById('amLibName') || {}).value); toast('Saved to My library: ' + it.name); amLibPaint(); }
+    if (act === 'lib-import') await amLibImport();
+    else if (act === 'lib-save') { const it = await amLibSave((document.getElementById('amLibName') || {}).value); toast('Saved to My library: ' + it.name); amLibPaint(); }
     else if (act === 'lib-new') { S.adata = null; S.adir = null; S.afc = null; S.adocs = []; S.lib = null; S.libFile = ''; S.project.brief = ''; persist(); amHad = false; TAB = 'data'; render(); window.scrollTo(0, 0); toast('Ready for a new register. Your saved analyses are still in My library.'); }
     else if (act.startsWith('lib-open:')) await amLibOpen(act.slice(9));
     else if (act.startsWith('lib-del:')) { if (confirm('Delete this saved analysis and its files? This cannot be undone.')) { const id = act.slice(8); await A.del([id]); if (S.lib === id) { S.lib = null; S.libFile = ''; persist(); } amLibPaint(); } }
