@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; media-src 'none'; script-src 'sha256-amSFM5sNPbuTuzh1jhbNZ1FJrKmvoS78GkkWdhTx8tE=' 'sha256-68TBggQtiMDmDdysuD/leNOVtPl90vHtQuJnUev5tXM=' 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' blob: data: https://mookehfmbvifgteypulc.supabase.co; base-uri 'none'; object-src 'none'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; media-src 'none'; script-src 'sha256-FySUqZ6iZCD7dnK9TB35puxZyUpbBctyGBl1hgRdLog=' 'sha256-68TBggQtiMDmDdysuD/leNOVtPl90vHtQuJnUev5tXM=' 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' blob: data: https://mookehfmbvifgteypulc.supabase.co; base-uri 'none'; object-src 'none'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Asset Valuation and Management Tool – NexvoraHub Asset Manager</title>
@@ -2538,13 +2538,13 @@ async function mp4Draw(ctx, sl, i, n) {
 /* ---------- narration script: conversational and persuasive, built only from the figures and sentences of the analysis ---------- */
 function mp4Script(slides, C) {
   const low = t => String(t || '').replace(/^(\w)/, c => c.toLowerCase()), dot = t => String(t || '').replace(/[.\s]+$/, '') + '.';
-  const OPEN = t => ['Let\'s talk about ' + low(t) + '.', 'Now, ' + low(t) + '.', 'This next part matters: ' + low(t) + '.', 'Next, ' + low(t) + '.', 'Here is what the data says about ' + low(t) + '.'], BRIDGE = ['Here is what sits behind that.', 'And the detail is worth a look.', 'Let me show you why.'], CLOSE = ['That is the picture so far.', 'Keep that in mind as we go on.', 'That sets up the next point.', 'Hold on to that; it shapes what comes next.'];
+  const OPEN = t => ['Let\'s take a look at ' + low(t) + '. I think you will find it useful.', 'Now, here is something good to know: ' + low(t) + '.', 'This next part is where it gets interesting: ' + low(t) + '.', 'Let\'s see what your data says about ' + low(t) + '.', 'Here is a clear view of ' + low(t) + '.'], BRIDGE = ['And here is what sits behind that.', 'The detail is worth a look, so let me show you.', 'Here is why that matters.'], CLOSE = ['That gives us a solid picture to build on.', 'Good, that is a helpful foundation for what comes next.', 'And that points us toward some clear next steps.', 'The more we see, the easier the decisions become.'];
   slides.forEach((sl, i) => {
-    if (sl.kind === 'title') sl.say = ['Hello, and welcome.', 'In the next few minutes I will walk you through what your asset data is telling us: what you own, what it is worth, and what to do about it.', `This review covers ${f0(C.tot.n)} assets, valued in ${C.yr}.`, 'Let\'s get started.'];
-    else if (sl.kind === 'brief') sl.say = ['Before we look at the numbers, a little background.', ...(String(sl.text).match(/[^.!?]+[.!?]+|[^.!?]+$/g) || []).map(x => x.trim()).filter(Boolean).slice(0, 4)];
+    if (sl.kind === 'title') sl.say = ['Hello, and welcome! I am glad you are here.', 'In the next few minutes, I will walk you through what your asset data is telling us: what you own, what it is worth, and how to make the most of it.', `This review covers ${f0(C.tot.n)} assets, valued in ${C.yr}, and there is a lot we can work with.`, 'Let\'s get started!'];
+    else if (sl.kind === 'brief') sl.say = ['Before we look at the numbers, here is a little background.', ...(String(sl.text).match(/[^.!?]+[.!?]+|[^.!?]+$/g) || []).map(x => x.trim()).filter(Boolean).slice(0, 4)];
     else if (sl.kind === 'chap') sl.say = [OPEN(sl.title)[i % 5], dot(sl.head), ...(sl.pts.length ? [BRIDGE[i % 3]] : []), ...sl.pts.slice(0, 2).map(dot), CLOSE[i % 4]];
-    else if (sl.kind === 'list') sl.say = ['So what should you do first?', 'These are the actions that matter most, in order.', ...sl.rows.slice(0, 5).map((r, k) => `${['Number one', 'Number two', 'Number three', 'Number four', 'Number five'][k]}: ${dot(r.h)}`), 'Each one has its reason and its first step in the report.'];
-    else sl.say = ['That is your analysis.', 'These figures are planning estimates from the data you supplied, not a certified valuation, so use them to start the right conversations and to decide with confidence what to keep, repair or replace.', 'If you would like help, write to us at info@nexvorahubconnection.com.', 'Thank you for your time.'];
+    else if (sl.kind === 'list') sl.say = ['So, what should you do first? The good news is that the path is clear.', 'These are the actions that will make the biggest difference, in order.', ...sl.rows.slice(0, 5).map((r, k) => `${['Number one', 'Number two', 'Number three', 'Number four', 'Number five'][k]}: ${dot(r.h)}`), 'Each one has its reason and a first step in the report, so you can start right away.'];
+    else sl.say = ['And that is your analysis. Well done for getting this far!', 'These figures are planning estimates from the data you supplied, not a certified valuation, so use them to start the right conversations and to decide with confidence what to keep, repair or replace.', 'If you would like help, write to us at info@nexvorahubconnection.com. We would be glad to hear from you.', 'Thank you for your time, and best wishes with your assets!'];
     sl.say = sl.say.filter(Boolean);
   });
   return slides;
@@ -2616,7 +2616,7 @@ function mp4Say(w, texts, voice) { // one slide's lines, spoken in worker w; res
   return new Promise((res, rej) => {
     const id = ++mp4TtsId, clips = []; let sr = 24000;
     const on = ev => { const d = ev.data; if (d.id !== id) return; if (d.err) { w.removeEventListener('message', on); rej(new Error(d.err)); } else if (d.done) { w.removeEventListener('message', on); res({ clips, sr }); } else { clips.push(d.audio); sr = d.sr; } };
-    w.addEventListener('message', on); w.onerror = e => rej(new Error(e.message || 'voice worker failed')); w.postMessage({ id, texts, voice });
+    w.addEventListener('message', on); w.onerror = e => rej(new Error(e.message || 'voice worker failed')); w.postMessage({ id, texts, voice, speed: 1.07 });
   });
 }
 async function mp4Speak(slides, voice, progress) { // up to 3 workers (one CPU thread each) share the slides; shortcut: no more, each holds ~300 MB

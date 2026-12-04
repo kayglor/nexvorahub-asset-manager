@@ -12,10 +12,10 @@ self.fetch = async (u, o) => { const url = String((u && u.url) || u); if (!/mode
   if (!self.caches || !self.navigator || !navigator.locks) return stitch(url, o); // shortcut: older browsers download it each time
   return navigator.locks.request('nvx-tts-model', async () => { const c = await caches.open('nvx-tts-model-v1'), hit = await c.match(url); if (hit) return hit;
     const r = await stitch(url, o); if (r.ok) { try { await c.put(url, r.clone()); } catch (e) { /* storage full: still use it this time */ } } return r; }); };
-self.onmessage = async ({ data: { id, texts, voice } }) => {
+self.onmessage = async ({ data: { id, texts, voice, speed } }) => {
   try {
     tts = tts || await KokoroTTS.from_pretrained('onnx-community/Kokoro-82M-v1.0-ONNX', { dtype: 'q8', device: 'wasm' });
-    for (const t of texts) { const r = await tts.generate(t, { voice }); self.postMessage({ id, audio: r.audio, sr: r.sampling_rate }, [r.audio.buffer]); }
+    for (const t of texts) { const r = await tts.generate(t, { voice, speed: speed || 1 }); self.postMessage({ id, audio: r.audio, sr: r.sampling_rate }, [r.audio.buffer]); }
     self.postMessage({ id, done: true });
   } catch (e) { self.postMessage({ id, err: String((e && e.message) || e) }); }
 };
