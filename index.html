@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-mm8Tnh75dNx7UBV08N0GRrTNsLCnKDGVPcrNk408DO0=' 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' blob: data:; base-uri 'none'; object-src 'none'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-9lNDyNn/GPjbz0SnHZhYwnQy47zb7pH65kP1SgBk02w=' 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' blob: data:; base-uri 'none'; object-src 'none'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Asset Valuation and Management Tool – NexvoraHub Asset Manager</title>
@@ -446,6 +446,28 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body)}
 .am-nav button:disabled{opacity:.45;cursor:not-allowed}
 #amMain{max-width:1180px;margin:0 auto;padding:22px 24px 80px}
 .am-sheet{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:22px 26px}
+
+.am-band{position:relative;overflow:hidden;border-radius:10px;min-height:340px;background:#0f1a1c;margin-bottom:18px;color:#fff;isolation:isolate}
+.am-s{position:absolute;inset:0;opacity:0;animation:amKb 64s linear infinite}
+.am-s img{width:100%;height:100%;object-fit:cover;display:block;animation:amZoom 64s linear infinite;animation-delay:inherit}
+.am-s .am-cap{position:absolute;right:16px;bottom:34px;font:600 14px var(--f-display);letter-spacing:.08em;text-transform:uppercase;background:rgba(0,0,0,.55);padding:5px 10px;border-radius:4px}
+@keyframes amKb{0%{opacity:0}3%{opacity:1}12.5%{opacity:1}15.6%{opacity:0}100%{opacity:0}}
+@keyframes amZoom{0%{transform:scale(1)}15.6%{transform:scale(1.09)}100%{transform:scale(1.09)}}
+.am-band::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(8,16,18,.86) 0%,rgba(8,16,18,.55) 55%,rgba(8,16,18,.1) 100%);z-index:1}
+.am-bt{position:relative;z-index:2;padding:44px 36px 70px;max-width:760px}
+.am-bt h1,.am-bt .am-h{font-family:var(--f-display);font-size:42px;line-height:1.05;margin:0 0 10px;color:#fff}
+.am-bt p{margin:0 0 14px;color:#e4ecea;max-width:60ch;font-size:16px}
+.am-chips{display:flex;gap:8px;flex-wrap:wrap}
+.am-chips span{border:1px solid rgba(255,255,255,.45);border-radius:20px;padding:4px 12px;font-size:13px;font-weight:600;background:rgba(255,255,255,.08);animation:amPulse 4s ease-in-out infinite}
+.am-chips span:nth-child(2){animation-delay:1s}.am-chips span:nth-child(3){animation-delay:2s}.am-chips span:nth-child(4){animation-delay:3s}
+@keyframes amPulse{0%,100%{background:rgba(255,255,255,.08)}50%{background:rgba(184,67,27,.75)}}
+.am-trace{position:absolute;left:0;right:0;bottom:0;height:44px;z-index:2;width:100%}
+.am-trace path{fill:none;stroke:#f0a37e;stroke-width:2.5;stroke-dasharray:1400;stroke-dashoffset:1400;animation:amDraw 7s ease-in-out infinite}
+@keyframes amDraw{0%{stroke-dashoffset:1400}60%,100%{stroke-dashoffset:0}}
+.am-credit{position:absolute;left:12px;bottom:6px;z-index:3;font-size:11px;color:#cdd8d5}
+.am-credit a{color:#cdd8d5}
+@media (prefers-reduced-motion:reduce){.am-s,.am-s img,.am-chips span,.am-trace path{animation:none}.am-s:first-child{opacity:1}.am-trace path{stroke-dashoffset:0}}
+@media (max-width:640px){.am-bt{padding:28px 18px 64px}.am-bt h1,.am-bt .am-h{font-size:30px}.am-band{min-height:300px}}
 .am-hero h1{font-family:var(--f-display);font-size:34px;margin:0 0 6px}
 .am-hero p{max-width:75ch;color:var(--muted)}
 .am-steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:18px 0}
@@ -1881,7 +1903,7 @@ function cmpHtml(C) {
 /* ---------- MP4 presentation: slides drawn on a canvas, encoded in the browser (WebCodecs, H.264) and muxed into an MP4 file. No server, no library, no audio. ---------- */
 const MP4_W = 1280, MP4_H = 720;
 /* Public-domain / CC0 photos from Wikimedia Commons, stored in photos/ (details in photos/credits.json); [file, author, licence] */
-const AM_PHOTOS = [["p1.jpg", "DOE/National Renewable Energy Laboratory (NREL)", "public domain"], ["p2.jpg", "ENERGY.GOV", "public domain"], ["p3.jpg", "Theodore Christopher", "CC0"], ["p4.jpg", "Rsparks3", "CC0"], ["p5.jpg", "Rsparks3", "CC0"], ["p6.jpg", "Novoklimov", "CC0"], ["p7.jpg", "Derrick Coetzee from Berkeley, CA, USA", "CC0"]], AM_PH_CHAP = [2, 3, 4, 5, 6, 1];
+const AM_PHOTOS = [["p1.jpg", "DOE/National Renewable Energy Laboratory (NREL)", "public domain"], ["p2.jpg", "ENERGY.GOV", "public domain"], ["p3.jpg", "Theodore Christopher", "CC0"], ["p4.jpg", "Rsparks3", "CC0"], ["p5.jpg", "Rsparks3", "CC0"], ["p6.jpg", "Novoklimov", "CC0"], ["p7.jpg", "Derrick Coetzee from Berkeley, CA, USA", "CC0"], ["p8.jpg", "Dennis Schroeder - NREL Photographer", "public domain"], ["p9.jpg", "Tom-bna", "CC0"], ["p10.jpg", "Photo by Dennis Schroeder – ENERGY.GOV", "public domain"], ["p11.jpg", "PtiBzh", "CC0"], ["p12.jpg", "Community Archives", "public domain"], ["p13.jpg", "Brandonrush", "CC0"]], AM_PH_CHAP = [2, 7, 3, 8, 4, 9, 5, 10, 6, 11, 1, 12];
 const amPhCache = {};
 async function mp4Photo(k) { if (k == null || !AM_PHOTOS[k]) return null; if (!(k in amPhCache)) { try { const r = await fetch('photos/' + AM_PHOTOS[k][0]); if (!r.ok) throw new Error('missing'); amPhCache[k] = await createImageBitmap(await r.blob()); } catch (e) { amPhCache[k] = null; /* shortcut: no photos when the page is opened from a file; use the hosted site */ } } return amPhCache[k]; }
 function mp4Cover(ctx, im, k, x, y, w, h) { const sc = Math.max(w / im.width, h / im.height), sw = w / sc, sh = h / sc; ctx.drawImage(im, (im.width - sw) / 2, (im.height - sh) / 2, sw, sh, x, y, w, h); const c = AM_PHOTOS[k]; ctx.font = '400 14px Barlow, Arial, sans-serif'; const t = `Photo: ${c[1].replace(/^DOE\/|^U\.S\. /, '')}, ${c[2]} (Commons)`; ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.fillRect(x, y + h - 24, w, 24); ctx.fillStyle = '#fff'; ctx.fillText(t.length > 64 ? t.slice(0, 63) + '…' : t, x + 8, y + h - 7); }
@@ -2082,7 +2104,9 @@ function amSignInCheck(v) { const tel = String(v.tel || '').trim(), name = Strin
   if (tel && (!/^\+?[0-9 ()-]{7,22}$/.test(tel) || tel.replace(/\D/g, '').length < 7 || tel.replace(/\D/g, '').length > 15)) return { err: 'Telephone: digits with the country code, or leave it blank.' };
   if (!v.agree) return { err: 'Tick the box to agree to the terms and the privacy page.' };
   return { p: { name, email, whatsapp: wa, tel, org, saved: new Date().toISOString().slice(0, 10) } }; }
-function amSigninHtml() { return `<div class="am-sheet am-hero"><h1>Sign in to the Asset Manager</h1><p>Tell us who is using it. Name and email are required; telephone, WhatsApp and organisation are optional. There is no password: your details are saved in this browser so you do not have to enter them again, and reports are marked "Prepared by" you.</p>
+const AM_BAND = [['p3.jpg', 'IT environment · data centres, Ashburn, USA', 'A data centre campus seen from above'], ['p8.jpg', 'Solar · photovoltaic array', 'Rows of solar panels in a desert'], ['p10.jpg', 'Wind · National Wind Technology Center, USA', 'Wind turbines at a test site'], ['p11.jpg', 'Infrastructure · high-voltage substation, France', 'Transformer connections in a substation'], ['p9.jpg', 'Solar · energy park, Germany', 'A large solar park'], ['p4.jpg', 'IT environment · standby generators', 'Backup generators beside a data centre'], ['p12.jpg', 'Infrastructure · hydro power transformers', 'Outdoor transformers at a hydro power station'], ['p13.jpg', 'Infrastructure · water treatment, USA', 'A water treatment plant']];
+function amBand(h1, lead) { const T = 8; return `<div class="am-band" role="img" aria-label="Photographs of data centres, solar, wind and infrastructure assets"><div aria-hidden="true">${AM_BAND.map((b, i) => `<div class="am-s" style="animation-delay:${i * 8}s"><img src="photos/${b[0]}" alt="" ${i < 2 ? '' : 'loading="lazy"'}><span class="am-cap">${esc(b[1])}</span></div>`).join('')}</div><div class="am-bt">${h1 ? `<h1>${esc(h1)}</h1>` : `<p class="am-h">${esc('Turn asset data into a story and a plan')}</p>`}<p>${esc(lead)}</p><div class="am-chips"><span>IT and data centres</span><span>Solar</span><span>Wind</span><span>Infrastructure</span></div></div><svg class="am-trace" viewBox="0 0 1200 44" preserveAspectRatio="none" aria-hidden="true"><path d="M0 30 L120 30 L150 8 L190 38 L240 20 L330 20 L360 4 L400 34 L470 26 L600 26 L630 10 L670 36 L760 22 L900 22 L930 6 L970 36 L1040 24 L1200 24"/></svg><span class="am-credit">Photos: Wikimedia Commons, public domain or CC0 · <a href="licence.html">credits</a></span></div>`; }
+function amSigninHtml() { return amBand('Know what you own. Plan what to renew.', 'Upload an asset register and get the valuation, risk, forecast and a plan to keep, repair or replace, with a story, a video and a report.') + `<div class="am-sheet am-hero"><h2 style="font-family:var(--f-display);font-size:30px;margin:0 0 6px">Sign in to the Asset Manager</h2><p>Tell us who is using it. Name and email are required; telephone, WhatsApp and organisation are optional. There is no password: your details are saved in this browser so you do not have to enter them again, and reports are marked "Prepared by" you.</p>
   <form id="amSignin" novalidate style="max-width:520px"><div class="grid" style="grid-template-columns:1fr">
   <label class="fld"><span>Full name *</span><input name="name" autocomplete="name" required></label>
   <label class="fld"><span>Email *</span><input name="email" type="email" autocomplete="email" required></label>
@@ -2099,7 +2123,7 @@ let TAB = 'data', amHad = false;
 const AM_TABS = [['data', 'Data'], ['story', 'Story'], ['analysis', 'Analysis'], ['plan', 'Plan'], ['compare', 'Compare'], ['standards', 'Standards'], ['advice', 'Advice'], ['reports', 'Reports']];
 function amCalc() { try { return aaCalc(); } catch (e) { console.error(e); return { error: e && e.message ? e.message : 'the analysis could not be calculated' }; } }
 const amEmpty = what => `<div class="am-sheet am-hero"><h1>${esc(what)}</h1><p>Add a register or any asset document on the Data tab first. Everything here is calculated from your file; anything it does not hold is marked as not in the register and is never estimated.</p><p><button class="btn primary" data-act="tab:data">Go to Data</button></p></div>`;
-function amHero() { return `<div class="am-sheet am-hero"><h1>Turn asset data into a story and a plan</h1><p>Add an asset register or any asset document. The app values the assets, depreciates them, forecasts renewals, scores risk and performance across eight areas, and writes management advice, as tables and charts, a PowerPoint, an Excel workbook and a PDF.</p>
+function amHero() { return amBand('', 'Data centres, solar, wind and infrastructure: the same method for any asset register.') + `<div class="am-sheet am-hero"><h2 style="font-family:var(--f-display);font-size:30px;margin:0 0 6px">Add your asset data</h2><p>Add an asset register or any asset document. The app values the assets, depreciates them, forecasts renewals, scores risk and performance across eight areas, and writes management advice, as tables and charts, a PowerPoint, an Excel workbook and a PDF.</p>
   <div class="am-steps"><div><b>1 · Add data</b>Excel, CSV, JSON or plain text registers; PDF, Word and PowerPoint reports; PNG and JPEG are filed as evidence.</div><div><b>2 · Read the story</b>Short chapters: what is owned, what it is worth, how old and healthy, how energy changes with age, what is coming and how far to trust it, what the programme costs, where the risk sits, how good the data is, what to do.</div><div><b>3 · Apply the standards</b>Record the jurisdiction and decide which global and local obligations apply; sourced values replace assumptions. <b>Then plan the replacement</b> – Test depreciation, valuation year and inflation, then stagger replacement, replace a percentage a year or set a budget cap; cost, backlog, age and energy recalculate.</div><div><b>4 · Report</b>Choose the audience and sections, then export PowerPoint, Excel or PDF.</div></div>
   <p class="note">Your files stay in this browser; nothing is uploaded. Images and scanned pages are not read for figures: they are filed as evidence only, because reading them needs text recognition that can make errors.</p></div>`; }
 const amOpen = h => h.replace('<details ', '<details open '), amG = C => { const ch = aaChartSet(C, false); return ids => ch.filter(c => ids.includes(c.id)).map(c => `<figure class="mtr-fig"><b>${esc(c.title)}</b>${c.svg}<figcaption>${esc(c.cap)}</figcaption></figure>`).join(''); };
