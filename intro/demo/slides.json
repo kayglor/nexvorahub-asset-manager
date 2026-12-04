@@ -1,0 +1,179 @@
+[
+ {
+  "kind": "title",
+  "ph": 2,
+  "title": "Using the Asset Manager on a real data-centre register",
+  "sub": [
+   "NexvoraHub Asset Manager",
+   "37,260 asset lines · 1,242 sites · USA and Europe"
+  ],
+  "say": [
+   "This is the NexvoraHub Asset Manager used on a real-sized data centre register, not a toy example.",
+   "The file has thirty seven thousand asset lines across one thousand two hundred sites in the USA and Europe. Let us see what it does with it."
+  ]
+ },
+ {
+  "kind": "shot",
+  "title": "Step 1: open the app",
+  "head": "Runs in your browser, nothing to install",
+  "src": "intro/demo/d1-start.png",
+  "say": [
+   "Step one. Open the app in your browser. There is nothing to install and nothing is uploaded."
+  ]
+ },
+ {
+  "kind": "shot",
+  "title": "Step 2: add the register and the site list",
+  "head": "A 10 MB register and a site directory, read in about a second",
+  "src": "intro/demo/d2-loaded.png",
+  "say": [
+   "Step two. Add the asset register, a ten megabyte file, together with the data centre directory.",
+   "The app reads thirty seven thousand lines in about a second. Fifteen thousand eight hundred and ninety nine decommissioned lines are left out, so twenty one thousand three hundred and sixty one live assets are analysed, linked to one thousand two hundred and forty two sites."
+  ]
+ },
+ {
+  "kind": "shot",
+  "title": "Step 3: say where the assets are",
+  "head": "Country, state and price level decide the compliance screen and the value",
+  "src": "intro/demo/d3-where.png",
+  "say": [
+   "Step three. The app asks where the assets are. A country, state or province and the type of site decide which obligations are screened.",
+   "Here the register already names eighteen countries, so each gets a local price level. Where a published figure exists it is used, and you can type your own."
+  ]
+ },
+ {
+  "kind": "shot",
+  "title": "Step 4: read the story",
+  "head": "Short chapters, built only from the data",
+  "src": "intro/demo/d4-story.png",
+  "say": [
+   "Step four. The story tab reads the register chapter by chapter, using only what is in the file."
+  ]
+ },
+ {
+  "kind": "chap",
+  "from": "What is owned",
+  "title": "Result: what is owned",
+  "say": [
+   "The first result. Twenty one thousand three hundred and sixty one assets in seven categories, worth about seventeen point three billion dollars to replace.",
+   "Power is the largest category at a third of the value."
+  ]
+ },
+ {
+  "kind": "chap",
+  "from": "Compliance by location",
+  "title": "Result: compliance by location",
+  "say": [
+   "Next, compliance by location. The assets are in eighteen countries, so the screen draws on the USA, the European Union, the United Kingdom, and Europe outside the EU.",
+   "Twenty seven obligations were screened. None is assumed to apply: all twenty seven stay marked uncertain until someone confirms them locally."
+  ]
+ },
+ {
+  "kind": "chap",
+  "from": "Value by location",
+  "title": "Result: value by location",
+  "say": [
+   "Then the value by location. At the register's own prices the replacement cost is seventeen point three billion. Adjusted for local price levels it is seventeen point four billion, about nine tenths of a percent more.",
+   "Sixteen countries use published price levels. The USA and the United Kingdom have none in the public data, so they stay at one point zero until the owner enters a figure."
+  ]
+ },
+ {
+  "kind": "chap",
+  "from": "What it is worth",
+  "title": "Result: what it is worth",
+  "say": [
+   "Allowing for age and design life, the assets are worth about six point eight billion dollars, forty percent of their replacement value."
+  ]
+ },
+ {
+  "kind": "shot",
+  "title": "Step 5: set the jurisdictions",
+  "head": "Region, state, regulator and each obligation's decision",
+  "src": "intro/demo/d7-standards.png",
+  "say": [
+   "On the Standards tab each country shows its region, and you record the state authority, municipality and regulator.",
+   "Each obligation is decided here, with the evidence, and that decision changes the analysis."
+  ]
+ },
+ {
+  "kind": "shot",
+  "title": "Step 6: compare several at once",
+  "head": "Up to six categories, sites, countries or makers side by side",
+  "src": "intro/demo/d8-multi.png",
+  "say": [
+   "Step six. Compare up to six groups at the same time. Here, power, cooling, IT hardware and facilities.",
+   "IT hardware is the youngest group, at five point six years, yet fifty eight percent of it is already past its design life. Cooling has the least past its life, at twenty three percent."
+  ]
+ },
+ {
+  "kind": "shot",
+  "title": "Step 7: value one asset",
+  "head": "Type, build, place, age and condition give a location-based value",
+  "src": "intro/demo/d9-value.png",
+  "say": [
+   "Step seven. Value a single asset. Enter a chiller built in 2015, in Germany, in average condition.",
+   "The register median for similar chillers is one point five two million dollars. With the German price level of zero point nine eight, a new one costs about one point four nine million, and today it is worth about six hundred and seventy two thousand, forty five percent of new."
+  ]
+ },
+ {
+  "kind": "shot",
+  "title": "Step 8: add your own photographs",
+  "head": "Kept on your device, used in the video, deck and report",
+  "src": "intro/demo/d10-photos.png",
+  "say": [
+   "Step eight. Add your own photographs of the assets, or a video, from which one frame is taken. Here I add a sample picture with a caption.",
+   "The pictures stay on your device. They replace the stock illustrations in the video and appear in the deck and report."
+  ]
+ },
+ {
+  "kind": "shot",
+  "title": "Step 9: choose your output",
+  "head": "One analysis, four ways to share it",
+  "src": "intro/demo/d11-reports.png",
+  "say": [
+   "Step nine. On the Reports tab you choose who the report is for and which sections it holds. Then one click delivers each output. Here is what this register produced."
+  ]
+ },
+ {
+  "kind": "shot",
+  "title": "Output 1: PowerPoint deck",
+  "head": "28 slides, 1.7 MB, built in under a second",
+  "src": "intro/demo/o1-pptx.png",
+  "say": [
+   "Output one, the PowerPoint deck. Twenty eight slides and one point seven megabytes, built in the browser in under a second.",
+   "It opens with the executive summary and the story, then valuation, risk, the replacement wave, the twenty year cost, standards and compliance, management advice and the project plan."
+  ]
+ },
+ {
+  "kind": "shot",
+  "title": "Output 2: Excel workbook",
+  "head": "27 sheets with every asset and every site",
+  "src": "intro/demo/o2-xlsx.png",
+  "say": [
+   "Output two, the Excel workbook. Twenty seven sheets. The summary shows the replacement value of seventeen point three billion dollars and the depreciated value of six point eight billion.",
+   "Further sheets hold the compliance register, the jurisdictions, one row for each of the one thousand two hundred and forty two sites, and one row for every asset."
+  ]
+ },
+ {
+  "kind": "shot",
+  "title": "Output 3: PDF report",
+  "head": "The same report, ready to print or save as PDF",
+  "src": "intro/demo/o3-report.png",
+  "say": [
+   "Output three, the report. It opens with the cover and the story, with the charts drawn from your data. The PDF button opens the print window, where you choose Save as PDF."
+  ]
+ },
+ {
+  "kind": "end",
+  "ph": 4,
+  "title": "Try it on your own register",
+  "sub": [
+   "assets.nexvorahubconnection.com",
+   "Planning estimates, not a certified valuation"
+  ],
+  "say": [
+   "Output four is this video. The app made it, with the voice and the music, from the same register.",
+   "Try it on your own register, or start with the built-in example. Figures are planning estimates, not a certified valuation. Thank you for watching."
+  ]
+ }
+]

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; media-src 'none'; script-src 'sha256-3g9uVg+FaUSJKoMh3M2/igAhl5YKU6bXOrYAmoHTA8Y=' 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' blob: data: https://mookehfmbvifgteypulc.supabase.co; base-uri 'none'; object-src 'none'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; media-src 'none'; script-src 'sha256-VgeOfk9D3coGInRqNtPHPwxQXQjgCmwJyTJmRf9MScA=' 'sha256-68TBggQtiMDmDdysuD/leNOVtPl90vHtQuJnUev5tXM=' 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' blob: data: https://mookehfmbvifgteypulc.supabase.co; base-uri 'none'; object-src 'none'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Asset Valuation and Management Tool – NexvoraHub Asset Manager</title>
@@ -517,7 +517,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body)}
 <section class="am-about" id="amAbout" aria-label="About the Asset Manager">
 <h2>What the NexvoraHub Asset Manager does</h2>
 <p>Upload an asset register (Excel, CSV, JSON or text) or a Word, PowerPoint or PDF report (text is read; scanned pages are not read yet), and the Asset Manager values the assets, depreciates them, forecasts renewals, scores risk and performance, screens global and local standards, and writes management advice. Results come as tables, charts, a PowerPoint deck, an Excel workbook and a PDF. A comparison tool puts two sets of assets side by side and shows whether to keep, repair or replace.</p>
-<ul><li>Asset valuation: cost, depreciation, net book value, depreciated replacement cost</li><li>Asset verification (verified, not verified, not found, out of date) and the source and age of each price</li><li>Your own photographs of the assets, kept on your device, used in the video, deck and report</li><li>Renewal forecast, replacement programme, budget and energy against age</li><li>Risk matrix, condition, criticality and ISO 55001 self-assessment</li><li>Standards and compliance screening by jurisdiction, with assumptions logged</li><li>Compare two asset sets: keep, repair, replace or buy</li></ul>
+<ul><li>Asset valuation: cost, depreciation, net book value, depreciated replacement cost</li><li>Asset verification (verified, not verified, not found, out of date) and the source and age of each price</li><li>Your own photographs of the assets, kept on your device, used in the video, deck and report</li><li>Renewal forecast, replacement programme, budget and energy against age</li><li>Risk matrix, condition, criticality and ISO 55001 self-assessment</li><li>Standards and compliance screening by jurisdiction, with assumptions logged</li><li>Compare two asset sets: keep, repair, replace or buy</li><li>Compare up to six categories, sites, countries or makers side by side</li><li>Location questions: the country and state set which obligations are screened, and a price level by place gives a value by location</li><li>Value one asset from its type, build, place, age and condition</li></ul>
 <h2>Questions</h2>
 <p><a href="faq.html"><b>Watch the two-minute introduction video</b> and read more questions and answers</a></p>
 <details><summary>Is my data uploaded?</summary><p>Not by default. Files are read and analysed in your browser and are not sent to a server, and reports are created on your device. Only if you log in to an account and choose to save an analysis to My library are the register data and the files you generate stored, privately, in your account. See the <a href="privacy.html">privacy page</a>.</p></details>
@@ -1567,7 +1567,7 @@ const AA_CLS = [
   ['water', 'Water and sewage treatment', /sewage|wastewater|treatment|clarifier|water|pump station/i, 'Water abstraction and discharge permits; treatment quality and monitoring; chemical storage; confined spaces; biological and chemical hazards; sludge and waste; machinery, pressure and electrical safety; environmental reporting.']
 ];
 const aaAc = () => { if (!S.acomp || typeof S.acomp !== 'object') S.acomp = {}; return S.acomp; };
-function aaJur(C) { // one row per country found in the site directory or the register, with the region it belongs to
+function aaJur0(C) { // one row per country found in the site directory or the register, with the region it belongs to
   const A = S.acomp || {}, J = A.jur || {}, m = new Map();
   if (C.dir && C.dir.by) C.dir.by.filter(x => x.k).forEach(x => m.set(x.k, { k: x.k, sites: x.sites || 0, assets: x.assets || 0 }));
   C.rows.forEach(r => { const c = r.a && r.a.ctry; if (c && !(C.dir && C.dir.by && C.dir.by.some(x => x.k === c))) { const q = m.get(c) || { k: c, sites: 0, assets: 0 }; q.assets++; m.set(c, q); } });
@@ -1936,7 +1936,7 @@ function aaVerifyChap(C) {
   ];
   return { id: 'verify', title: 'Verification and pricing', headline: head, points: pts.filter(Boolean), chart: null };
 }
-function aaStory(C) { const s = aaStory0(C); try { s.splice(1, 0, aaVerifyChap(C)); } catch (e) { console.error(e); } return s; }
+function aaStory(C) { const s = aaStory0(C); try { s.splice(1, 0, aaVerifyChap(C)); } catch (e) { console.error(e); } try { s.splice(2, 0, aaLocChap(C), aaValLocChap(C)); } catch (e) { console.error(e); } return s; }
 function aaExample() { // the built-in example register plus verification and price-basis columns
   const T = aaExample0(); let sd = 4242; const rnd = () => (sd = (sd * 1103515245 + 12345) % 2147483648) / 2147483648, pick = a => a[Math.floor(rnd() * a.length)], yr = new Date().getFullYear();
   T[0].push('Verified (yes/no)', 'Last verified (year)', 'Verified by', 'Price source', 'Price date (year)');
@@ -1953,14 +1953,15 @@ async function amUpLoad() { try { amUP = (await amUpTx('readonly', st => amReq(s
 const amUpUse = () => amUP.length > 0 && (S.mp4 || {}).photos !== 'public'; // the video: the owner's photographs unless they chose the public-domain ones
 const amUpUrl = p => amUpUrls[p.id] || (amUpUrls[p.id] = URL.createObjectURL(p.blob));
 async function amUpScale(src, max, type) { const bm = await createImageBitmap(src), sc = Math.min(1, max / Math.max(bm.width, bm.height)), c = document.createElement('canvas'); c.width = Math.round(bm.width * sc); c.height = Math.round(bm.height * sc); const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(bm, 0, 0, c.width, c.height); if (bm.close) bm.close(); const blob = await new Promise(r => c.toBlob(r, type, 0.85)); return { blob, w: c.width, h: c.height }; } // redrawing also drops any location data in the file
+async function amUpVideoFrame(f) { const u = URL.createObjectURL(f), v = document.createElement('video'); v.muted = true; v.preload = 'auto'; v.src = u; try { await new Promise((res, rej) => { v.onloadeddata = res; v.onerror = () => rej(new Error('video')); }); v.currentTime = Math.min(1, (v.duration || 2) / 2); await new Promise(res => { v.onseeked = res; setTimeout(res, 3000); }); const c = document.createElement('canvas'); c.width = v.videoWidth; c.height = v.videoHeight; c.getContext('2d').drawImage(v, 0, 0); return c; } finally { URL.revokeObjectURL(u); } }
 async function amUpAdd(files) {
   let bad = 0, full = 0, ok = 0;
   for (const f of files) {
     if (amUP.length >= AM_UP_MAX) { full++; continue; }
-    if (!/^image\//.test(f.type) || f.size > 25e6) { bad++; continue; }
-    try { const s = await amUpScale(f, 1600, 'image/jpeg'), p = { id: 'u' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), t: Date.now(), name: f.name.replace(/\.[^.]+$/, '').slice(0, 60), cap: '', blob: s.blob, w: s.w, h: s.h }; await amUpTx('readwrite', st => amReq(st.put(p))); amUP.push(p); ok++; } catch (e) { bad++; }
+    const vid = /^video\//.test(f.type); if (!(vid || /^image\//.test(f.type)) || f.size > (vid ? 600e6 : 25e6)) { bad++; continue; }
+    try { const s = vid ? await amUpScale(await amUpVideoFrame(f), 1600, 'image/jpeg') : await amUpScale(f, 1600, 'image/jpeg'), p = { id: 'u' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), t: Date.now(), name: f.name.replace(/\.[^.]+$/, '').slice(0, 60), cap: vid ? 'Frame from ' + f.name.replace(/\.[^.]+$/, '').slice(0, 50) : '', blob: s.blob, w: s.w, h: s.h }; await amUpTx('readwrite', st => amReq(st.put(p))); amUP.push(p); ok++; } catch (e) { bad++; }
   }
-  toast(`${ok} photograph${ok === 1 ? '' : 's'} added${bad ? `; ${bad} could not be read (use JPEG, PNG or WebP under 25 MB)` : ''}${full ? `; the limit is ${AM_UP_MAX}` : ''}.`);
+  toast(`${ok} photograph${ok === 1 ? '' : 's'} added${bad ? `; ${bad} could not be read (use JPEG, PNG or WebP under 25 MB, or a video under 600 MB)` : ''}${full ? `; the limit is ${AM_UP_MAX}` : ''}.`);
 }
 async function amUpDel(id) { const gone = id === 'all' ? amUP.slice() : amUP.filter(p => p.id === id); for (const p of gone) { await amUpTx('readwrite', st => amReq(st.delete(p.id))); if (amUpUrls[p.id]) { URL.revokeObjectURL(amUpUrls[p.id]); delete amUpUrls[p.id]; } delete amUpBm[p.id]; } amUP = amUP.filter(p => !gone.includes(p)); }
 async function mp4UpBitmap(k) { const p = amUP[k % amUP.length]; return amUpBm[p.id] || (amUpBm[p.id] = await createImageBitmap(p.blob)); }
@@ -1981,7 +1982,7 @@ async function amPhotoSlides(mk, frame, pic, png, slides) { // PowerPoint: two p
 function amUpGallery() { if (!amUP.length) return ''; return `<div class="aa-chap"><h4>Site photographs</h4><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px">${amUP.map(p => `<figure class="mtr-fig" style="margin:0"><img src="${amUpUrl(p)}" alt="${esc(p.cap || p.name)}" style="width:100%;height:150px;object-fit:cover"><figcaption>${esc(p.cap)}</figcaption></figure>`).join('')}</div><p class="note">Photographs supplied by the asset owner.</p></div>`; }
 function amUpHtml() {
   const th = amUP.map(p => `<div style="width:150px"><img src="${amUpUrl(p)}" alt="${esc(p.cap || p.name)}" style="width:150px;height:100px;object-fit:cover;border-radius:6px"><input data-upcap="${p.id}" value="${esc(p.cap)}" maxlength="80" placeholder="Caption (optional)" aria-label="Caption for ${esc(p.name)}" style="width:100%;font-size:12px"><button class="btn small ghost" type="button" data-updel="${p.id}">Remove</button></div>`).join('');
-  return `<details class="mtr-in aa-np"${amUP.length ? ' open' : ''}><summary><b>My photographs</b> – ${amUP.length ? amUP.length + ' added' : 'use your own pictures of the assets'}</summary><p class="note">Add pictures of your own assets (JPEG, PNG or WebP, up to ${AM_UP_MAX}). They replace the public-domain illustrations in the video, and are added to the PowerPoint deck and the report. They stay on this device: they are not uploaded and not saved to your account. Each is resized to 1600 pixels, which also removes any location data stored in the picture.</p><p><input type="file" id="amUpIn" accept="image/*" multiple aria-label="Add photographs"> ${amUP.length ? '<button class="btn small ghost" type="button" data-updel="all">Remove all</button>' : ''}</p><div style="display:flex;flex-wrap:wrap;gap:12px">${th}</div>${amUP.length ? `<div class="grid">${fld('Photographs in the video', sel('mp4.photos', [{ v: 'mine', t: 'My photographs' }, { v: 'public', t: 'Public-domain illustrations' }], (S.mp4 || {}).photos === 'public' ? 'public' : 'mine'))}</div>` : ''}</details>`;
+  return `<details class="mtr-in aa-np"${amUP.length ? ' open' : ''}><summary><b>My photographs</b> – ${amUP.length ? amUP.length + ' added' : 'use your own pictures of the assets'}</summary><p class="note">Add pictures of your own assets (JPEG, PNG or WebP, up to ${AM_UP_MAX}). A video adds one still frame from it as a picture. They replace the public-domain illustrations in the video, and are added to the PowerPoint deck and the report. They stay on this device: they are not uploaded and not saved to your account. Each is resized to 1600 pixels, which also removes any location data stored in the picture.</p><p><input type="file" id="amUpIn" accept="image/*,video/*" multiple aria-label="Add photographs or videos"> ${amUP.length ? '<button class="btn small ghost" type="button" data-updel="all">Remove all</button>' : ''}</p><div style="display:flex;flex-wrap:wrap;gap:12px">${th}</div>${amUP.length ? `<div class="grid">${fld('Photographs in the video', sel('mp4.photos', [{ v: 'mine', t: 'My photographs' }, { v: 'public', t: 'Public-domain illustrations' }], (S.mp4 || {}).photos === 'public' ? 'public' : 'mine'))}</div>` : ''}</details>`;
 }
 document.addEventListener('change', async e => {
   const t = e.target; if (!t) return;
@@ -1993,6 +1994,102 @@ document.addEventListener('click', async e => {
   try { await amUpDel(b.dataset.updel); } catch (err) { toast('The photograph could not be removed.'); } render();
 });
 amUpLoad().then(() => { try { if (TAB === 'reports') render(); } catch (e) { /* the page is not ready yet */ } });
+
+/* ---------- location: where the assets are, which obligations that brings in, price level by place, value an asset, compare several ---------- */
+const AM_EU_PL = { Belgium: 100.9, Bulgaria: 96.7, Czechia: 96.7, Denmark: 111.3, Germany: 98.2, Estonia: 101.3, Ireland: 99.0, Greece: 97.6, Spain: 103.3, France: 104.9, Croatia: 91.3, Italy: 95.4, Cyprus: 100.3, Latvia: 99.1, Lithuania: 95.8, Luxembourg: 100.7, Hungary: 110.1, Malta: 112.4, Netherlands: 103.4, Austria: 100.3, Poland: 97.3, Portugal: 98.2, Romania: 100.9, Slovenia: 98.6, Slovakia: 97.8, Finland: 105.2, Sweden: 102.6, Iceland: 122.5, Norway: 110.8, Switzerland: 119.5 };
+const AM_PL_SRC = 'Eurostat, price level index for machinery and equipment (dataset prc_ppp_ind, category A0501), 2024, EU27 average = 100';
+function amLocF(c) { // price level of a country against the EU average: your figure, else the published one, else 1.00 (not set)
+  const u = (S.locf || {})[aaSlug(c)], v = u === '' || u == null || !isFinite(+u) || +u <= 0 ? null : +u;
+  if (v != null) return { f: v, src: 'entered' };
+  return AM_EU_PL[c] ? { f: AM_EU_PL[c] / 100, src: 'Eurostat' } : { f: 1, src: 'not set' };
+}
+function aaJur(C) { // the engine's list, with the state or province you gave filled in where none is recorded
+  const out = aaJur0(C), st = ((S.loc || {}).state || '').trim(), cc = ((S.acomp || {}).country || '').trim();
+  if (st) out.forEach(j => { if (!j.sub && (j.none || j.k === cc || out.length === 1)) { j.sub = st; j.done = !!(j.sub && j.reg); } });
+  return out;
+}
+const amMed = a => { a = a.filter(x => x != null && isFinite(x)).sort((x, y) => x - y); return a.length ? (a.length % 2 ? a[(a.length - 1) / 2] : (a[a.length / 2 - 1] + a[a.length / 2]) / 2) : null; };
+const amMoney = (C, v) => `${C.cur || ''}${C.cur ? ' ' : ''}${f0(v)}`;
+function amRegName(k) { return (AA_REGS.find(r => r[0] === k) || [])[1] || k; }
+
+function aaLocChap(C) { // which places the assets are in and which obligations that brings into the screen
+  const K = aaComp(C), J = K.jur.filter(j => !j.none), regs = {};
+  J.forEach(j => { const g = regs[j.region] = regs[j.region] || { names: [], assets: 0, sites: 0 }; g.names.push(j.k); g.assets += j.assets; g.sites += j.sites; });
+  const where = J.length ? `${f0(J.length)} countr${J.length === 1 ? 'y' : 'ies'}` : 'no country stated';
+  const regNames = Object.keys(regs).map(amRegName);
+  const head = J.length ? `The assets are in ${where}. The obligations screened come from ${regNames.join('; ')}, chosen from where the assets are.` : `The register does not say where the assets are, so only the global standards were screened. Answer "Where are these assets?" on the Data tab.`;
+  const pts = Object.entries(regs).sort((a, b) => b[1].assets - a[1].assets).slice(0, 4).map(([k, g]) => `${amRegName(k)}${g.names.length === 1 && g.names[0] === amRegName(k) ? '' : ': ' + g.names.slice(0, 4).join(', ') + (g.names.length > 4 ? ' and ' + (g.names.length - 4) + ' more' : '')} – ${f0(g.assets)} assets${g.sites ? ' in ' + f0(g.sites) + ' sites' : ''}.`);
+  const st = ((S.loc || {}).state || '').trim(); if (st) pts.push(`State or province given for the site: ${st}${(S.loc || {}).city ? ', ' + S.loc.city : ''}.`);
+  pts.push(`${f0(K.ob.length)} obligations were screened: ${f0(K.c.yes)} marked applicable, ${f0(K.c.unc)} uncertain and needing local review, ${f0(K.c.no)} not applicable.`);
+  const ex = [...new Set(K.ob.filter(o => o.jur !== 'Global').map(o => o.src))].slice(0, 3); if (ex.length) pts.push('Examples used for these places: ' + ex.join('; ') + '.');
+  pts.push(J.length ? `${f0(K.jDone)} of ${f0(K.jur.length)} jurisdiction profiles have a regulator and a state or national authority recorded. Nothing is assumed to apply until you decide on the Standards tab.` : 'Nothing is assumed to apply until you decide on the Standards tab.');
+  return { id: 'location', title: 'Compliance by location', headline: head, points: pts, chart: null };
+}
+function aaValLocChap(C) { // replacement value by country, at the register's prices and adjusted for local price levels
+  const g = new Map(); C.rows.forEach(r => { const c = (r.a && r.a.ctry) || '(country not stated)', q = g.get(c) || { c, n: 0, repl: 0, drc: 0 }; q.n++; q.repl += r.repl || 0; q.drc += r.drc || 0; g.set(c, q); });
+  const L = [...g.values()].map(q => Object.assign(q, amLocF(q.c), { adj: q.repl * amLocF(q.c).f })).sort((a, b) => b.repl - a.repl);
+  const tot = L.reduce((t, q) => t + q.repl, 0), adj = L.reduce((t, q) => t + q.adj, 0), real = L.filter(q => q.c[0] !== '(');
+  const src = real.filter(q => q.src === 'Eurostat').length, ent = real.filter(q => q.src === 'entered').length, ns = real.filter(q => q.src === 'not set').length;
+  const diff = tot ? (adj - tot) / tot : 0;
+  const head = real.length ? `At the register's own prices the assets would cost ${amMoney(C, tot)} to replace. Adjusted for the price level of each place it is ${amMoney(C, adj)} (${diff >= 0 ? '+' : ''}${(diff * 100).toFixed(1)}%).` : 'The register does not say where the assets are, so no local price level could be applied.';
+  const pts = L.slice(0, 4).map(q => `${q.c}: ${f0(q.n)} assets, replacement ${amMoney(C, q.repl)}, price level ${q.f.toFixed(2)} (${q.src}), adjusted ${amMoney(C, q.adj)}.`);
+  if (real.length) pts.push(`Price levels: ${f0(src)} countries from published data, ${f0(ent)} entered by you, ${f0(ns)} not set (they use 1.00, the EU average level). Enter local factors on the Data tab for those.`);
+  pts.push('Price levels are planning indicators of how local prices of machinery and equipment compare with the EU average. They are not quotes or a certified valuation.');
+  return { id: 'valloc', title: 'Value by location', headline: head, points: pts, chart: null };
+}
+
+function amLocBox(C) {
+  const L = (S.loc = S.loc || {}), ok = C && !C.error, J = ok ? aaJur(C).filter(j => !j.none) : [];
+  const q = `<div class="grid">${fld('Which country are the assets in?', inp('acomp.country', (S.acomp || {}).country || '', 'text', 'list="amCtries" autocomplete="off" placeholder="e.g. United States"'), ok && J.length ? 'Your register already gives countries; this answer is used only for assets without one.' : 'Sets which national and regional obligations are screened.')}${fld('State, province or region', inp('loc.state', L.state || '', 'text', 'placeholder="e.g. Virginia"'), 'Recorded as the state authority in the compliance profile.')}${fld('City or town', inp('loc.city', L.city || '', 'text'))}${fld('Type of site', sel('loc.type', [{ v: '', t: 'Not stated' }, { v: 'dc', t: 'Data centre' }, { v: 'office', t: 'Office or commercial building' }, { v: 'plant', t: 'Industrial or utility plant' }, { v: 'public', t: 'Public building (school, hospital, council)' }, { v: 'resi', t: 'Residential or mixed use' }, { v: 'other', t: 'Other' }], L.type || ''))}</div><datalist id="amCtries">${[...Object.keys(AM_EU_PL), 'United States', 'USA', 'United Kingdom', 'Canada', 'Australia', 'India', 'Nigeria', 'South Africa', 'United Arab Emirates'].map(c => `<option value="${c}">`).join('')}</datalist>`;
+  let tbl = '';
+  if (ok && J.length) tbl = `<h4>Price level by place</h4><p class="note">How local prices compare with the EU average (1.00). Published figures: ${esc(AM_PL_SRC)}. Where none exists the level is not set and 1.00 is used; type your own factor to replace any figure.</p><div class="tbl-wrap"><table><thead><tr><th>Country</th><th>Assets</th><th>Region screened</th><th>Price level used</th><th>Your factor</th></tr></thead><tbody>${J.slice(0, 40).map(j => { const f = amLocF(j.k); return `<tr><td>${esc(j.k)}</td><td class="n">${f0(j.assets)}</td><td>${esc(amRegName(j.region))}</td><td>${f.f.toFixed(2)} <span class="note">${f.src}</span></td><td>${inp('locf.' + j.key, (S.locf || {})[j.key] ?? '', 'number', 'min="0.1" step="0.01" style="width:90px"')}</td></tr>`; }).join('')}</tbody></table></div>`;
+  return `<details class="mtr-in aa-np" style="margin-bottom:16px"${ok ? '' : ' open'}><summary><b>Where are the assets?</b> – decides the compliance screen and the price level used</summary><p class="note">Answer these before or after loading a register. The country and state choose which national and regional obligations are screened, and the country sets the local price level used in the value-by-location chapter.</p>${q}${tbl}</details>`;
+}
+
+const amValF = () => S.val = S.val || {};
+function amValCalc(C) { // value one asset from its description, build, age, condition and place
+  const v = amValF(), num = k => v[k] === '' || v[k] == null || !isFinite(+v[k]) ? null : +v[k], ok = C && !C.error, yr = (ok && C.yr) || new Date().getFullYear();
+  const type = String(v.type || '').trim().toLowerCase(), ctry = String(v.country || '').trim();
+  let pool = []; if (ok && type) { const sim = C.rows.filter(r => String(r.cat || '').toLowerCase().includes(type) || String(r.desc || '').toLowerCase().includes(type)), sc = ctry ? sim.filter(r => r.a && r.a.ctry === ctry) : []; pool = sc.length >= 3 ? sc : sim; }
+  const med = amMed(pool.map(r => r.repl).filter(x => x > 0)), medLife = amMed(pool.map(r => r.life).filter(x => x > 0));
+  const price = num('price'), life = num('life') != null ? num('life') : medLife, year = num('year'), cond = num('cond'), age = year != null ? Math.max(0, yr - year) : null;
+  const F = ctry ? amLocF(ctry) : { f: 1, src: 'no country given' };
+  const need = []; if (price == null) need.push('a replacement price (type one, or use the register median)'); if (life == null) need.push('a design life'); if (age == null) need.push('the year built');
+  if (need.length) return { need, pool: pool.length, med, medLife, F };
+  const rcn = price * F.f, rem = cmpRemain({ life, age, cond }), frac = Math.max(0.1, rem / life), drc = rcn * frac;
+  return { rcn, drc, rem, frac, life, age, price, F, pool: pool.length, med, medLife, lifeSrc: num('life') != null ? 'entered' : `median of ${pool.length} similar assets in your register`, cond };
+}
+function amValHtml(C) {
+  const v = amValF(), ok = C && !C.error, R = amValCalc(C), cur = ok ? C.cur || '' : '';
+  const m = x => `${cur}${cur ? ' ' : ''}${f0(x)}`;
+  const types = ok ? [...new Set(C.rows.map(r => r.cat))].slice(0, 60) : [];
+  const f = `<div class="grid">${fld('What is it? (type)', inp('val.type', v.type || '', 'text', 'list="amValTypes" placeholder="e.g. Chiller, Generator, Switchgear"'))}${fld('Description or make and model', inp('val.name', v.name || '', 'text', 'maxlength="80"'))}${fld('Type of build', inp('val.build', v.build || '', 'text', 'placeholder="e.g. packaged unit, concrete plant room, containerised"'))}${fld('Country', inp('val.country', v.country || '', 'text', 'list="amCtries"'))}${fld('State, province or city', inp('val.place', v.place || '', 'text'))}${fld('Year built or installed', inp('val.year', v.year ?? '', 'number', 'min="1900" max="2100" step="1"'))}${fld('Design life (years)', inp('val.life', v.life ?? '', 'number', 'min="1" step="1"'), R.medLife != null ? `Register median for similar assets: ${f0(R.medLife)}` : 'Leave blank to use the register median')}${fld('Condition 1 (very good) to 5 (very poor)', sel('val.cond', [{ v: '', t: 'Not stated' }, ...[1, 2, 3, 4, 5].map(x => ({ v: String(x), t: String(x) }))], String(v.cond || '')))}${fld('Price of a new one, each', inp('val.price', v.price ?? '', 'number', 'min="0" step="any"'), R.med != null ? `Register median for ${f0(R.pool)} similar lines: ${m(R.med)} (a line may cover several units)` : 'Your own price or quote')}</div>`;
+  const btn = R.med != null ? `<button class="btn small" type="button" data-valuse="1">Use the register median (${esc(m(R.med))})</button> ` : '';
+  const ph = `<p><label class="note">Photograph of this asset (kept on this device, added to My photographs): <input type="file" id="amValPh" accept="image/*" aria-label="Photograph of the asset"></label></p>`;
+  let out;
+  if (R.need) out = `<p class="note">To value it, still needed: ${esc(R.need.join(', '))}.</p>`;
+  else out = `<div class="kpis"><div class="kpi"><div class="k">Replacement cost new, in ${esc(v.country || 'the stated place')}</div><div class="v">${esc(m(R.rcn))}</div><div class="s">${esc(m(R.price))} × price level ${R.F.f.toFixed(2)} (${esc(R.F.src)})</div></div><div class="kpi"><div class="k">Depreciated replacement value</div><div class="v">${esc(m(R.drc))}</div><div class="s">${f0(Math.round(R.frac * 100))}% of new: age ${f0(R.age)} of ${f0(R.life)} years${R.cond ? `, condition ${R.cond}` : ''}</div></div></div><p class="note">Basis: your price and year, life ${esc(String(R.lifeSrc))}, straight-line with a 10% floor, shortened by condition as in the main analysis, and the price level of the country. A planning estimate, not a certified valuation; a pictured asset is not read by the app, so condition is the owner's judgement.</p>`;
+  return `<div class="am-sheet"><h3 style="margin-top:0">Value an asset</h3><p class="note">Enter one asset – what it is, how it was built, where it is and how old – and see what it is worth there. The price level of the country is applied automatically.</p>${f}<datalist id="amValTypes">${types.map(t => `<option value="${esc(t)}">`).join('')}</datalist><p>${btn}</p>${ph}${out}</div>`;
+}
+
+const AM_MC = [['cat', 'Category'], ['loc', 'Site or location'], ['ctry', 'Country'], ['mfr', 'Manufacturer']];
+function amMultiHtml(C) {
+  if (!C || C.error) return '';
+  S.mcmp = S.mcmp || {}; const M = S.mcmp, dim = AM_MC.some(d => d[0] === M.dim) ? M.dim : 'cat', key = r => dim === 'ctry' ? (r.a && r.a.ctry) : r[dim];
+  const tot = new Map(); C.rows.forEach(r => { const k = key(r); if (k) tot.set(k, (tot.get(k) || 0) + (r.repl || 0)); });
+  const vals = [...tot.entries()].sort((a, b) => b[1] - a[1]).map(x => x[0]).slice(0, 300), picks = [0, 1, 2, 3, 4, 5].map(i => M['s' + i] === '-' ? '' : (M['s' + i] && vals.includes(M['s' + i]) ? M['s' + i] : (i < 4 ? vals[i] || '' : ''))).filter(Boolean);
+  const grand = C.rows.reduce((t, r) => t + (r.repl || 0), 0) || 1, cur = C.cur || '', m = x => `${cur}${cur ? ' ' : ''}${f0(x)}`;
+  const G = picks.map(k => { const rs = C.rows.filter(r => key(r) === k), sum = f => rs.reduce((t, r) => t + (f(r) || 0), 0), n = rs.length, withAge = rs.filter(r => r.age != null && r.life > 0), repl = sum(r => r.repl);
+    return { k, n, repl, adj: rs.reduce((t, r) => t + (r.repl || 0) * amLocF((r.a && r.a.ctry) || '').f, 0), drc: sum(r => r.drc), age: withAge.length ? withAge.reduce((t, r) => t + r.age, 0) / withAge.length : null, past: withAge.length ? withAge.filter(r => r.age >= r.life).length / withAge.length : null, en: sum(r => r.a && r.a.x && r.a.x.energy), ver: n ? rs.filter(r => r.a && r.a.ver === 'yes').length / n : 0, hasVer: rs.some(r => r.a && r.a.ver != null), share: repl / grand }; });
+  const sels = [0, 1, 2, 3, 4, 5].map(i => `<label class="note">${i + 1} ${sel('mcmp.s' + i, [{ v: '-', t: '(none)' }, ...vals.map(x => ({ v: x, t: x }))], picks[i] || '-')}</label>`).join(' ');
+  const best = (f, hi) => { const x = G.map(g => f(g)).filter(z => z != null); return x.length > 1 ? (hi ? Math.max(...x) : Math.min(...x)) : null; };
+  const row = (lab, f, fmt, hi) => { const b = best(f, hi); return `<tr><td>${lab}</td>${G.map(g => { const z = f(g); return `<td class="n"${z != null && b != null && z === b ? ' style="font-weight:700"' : ''}>${z == null ? '–' : fmt(z)}</td>`; }).join('')}</tr>`; };
+  const t = G.length ? `<div class="tbl-wrap"><table><thead><tr><th></th>${G.map(g => `<th>${esc(g.k)}</th>`).join('')}</tr></thead><tbody>${row('Assets', g => g.n, f0, true)}${row('Replacement value', g => g.repl, m, true)}${row('Value after local price level', g => g.adj, m, true)}${row('Depreciated replacement value', g => g.drc, m, true)}${row('Share of the whole register', g => g.share, v => (v * 100).toFixed(1) + '%', true)}${row('Average age (years)', g => g.age, v => v.toFixed(1), false)}${row('Past design life', g => g.past, v => Math.round(v * 100) + '%', false)}${row('Annual energy (kWh)', g => g.en || null, f0, false)}${row('Verified on site', g => g.hasVer ? g.ver : null, v => Math.round(v * 100) + '%', true)}</tbody></table></div><p class="note">Bold marks the better figure in each row: more value or verification, and lower age, share past life and energy.</p>` : '<p class="note">Nothing to compare.</p>';
+  return `<div class="am-sheet" style="margin-top:16px"><h3 style="margin-top:0">Compare several at once</h3><p class="note">Pick up to six categories, sites, countries or manufacturers from your register and read them side by side.</p><label>Compare by ${sel('mcmp.dim', AM_MC.map(d => ({ v: d[0], t: d[1] })), dim)}</label><div style="display:flex;flex-wrap:wrap;gap:10px;margin:10px 0">${sels}</div>${t}</div>`;
+}
+
+document.addEventListener('click', e => { const b = e.target && e.target.closest ? e.target.closest('[data-valuse]') : null; if (!b) return; const R = amValCalc(typeof amCalc === 'function' ? amCalc() : null); if (R.med != null) { amValF().price = Math.round(R.med); persist(); render(); } });
+document.addEventListener('change', async e => { const t = e.target; if (!t || t.id !== 'amValPh') return; const fl = [...(t.files || [])]; t.value = ''; const n0 = amUP.length; await amUpAdd(fl); const nm = String(amValF().name || amValF().type || '').slice(0, 80); if (nm) for (const p of amUP.slice(n0)) { p.cap = nm; try { await amUpTx('readwrite', st => amReq(st.put(p))); } catch (x) { /* caption not saved */ } } render(); });
 
 /* ---------- MP4 presentation: slides drawn on a canvas, encoded in the browser (WebCodecs, H.264) and muxed into an MP4 file. No server, no library, no audio. ---------- */
 const MP4_W = 1280, MP4_H = 720;
@@ -2352,7 +2449,7 @@ async function amLibAct(act, b) {
     else if (act.startsWith('lib-delout:')) { const o = amLibMap[act.slice(11)]; if (o) { await A.delOut(o); amLibPaint(); } }
   } catch (e) { toast('My library: ' + (e && e.message ? e.message : String(e))); }
 }
-const AM_TABS = [['data', 'Data'], ['story', 'Story'], ['analysis', 'Analysis'], ['plan', 'Plan'], ['compare', 'Compare'], ['standards', 'Standards'], ['advice', 'Advice'], ['reports', 'Reports'], ['library', 'My library']];
+const AM_TABS = [['data', 'Data'], ['story', 'Story'], ['analysis', 'Analysis'], ['plan', 'Plan'], ['compare', 'Compare'], ['value', 'Value an asset'], ['standards', 'Standards'], ['advice', 'Advice'], ['reports', 'Reports'], ['library', 'My library']];
 function amCalc() { try { return aaCalc(); } catch (e) { console.error(e); return { error: e && e.message ? e.message : 'the analysis could not be calculated' }; } }
 const amEmpty = what => `<div class="am-sheet am-hero"><h1>${esc(what)}</h1><p>Add a register or any asset document on the Data tab first. Everything here is calculated from your file; anything it does not hold is marked as not in the register and is never estimated.</p><p><button class="btn primary" data-act="tab:data">Go to Data</button></p></div>`;
 function amHero() { return amBand('', 'Buildings, generators, chillers, water and sewage plant, street and common-area lighting, data centres, solar, wind and infrastructure: the same method for any asset register.') + `<div class="am-sheet am-hero"><h2 style="font-family:var(--f-display);font-size:30px;margin:0 0 6px">Add your asset data</h2><p>Add an asset register or any asset document. The app values the assets, depreciates them, forecasts renewals, scores risk and performance across eight areas, and writes management advice, as tables and charts, a PowerPoint, an Excel workbook and a PDF.</p>
@@ -2367,11 +2464,12 @@ function amReport(C) {
 function render() {
   const C = amCalc(), ok = C && !C.error;
   if (ok && !amHad && TAB === 'data') TAB = 'story'; amHad = !!ok;
-  const nav = document.getElementById('amNav'); nav.innerHTML = AM_TABS.map(([k, t]) => `<button data-act="tab:${k}" class="${TAB === k ? 'on' : ''}"${!amProfile() || (k !== 'data' && k !== 'compare' && k !== 'library' && !ok) ? ' disabled' : ''}>${t}</button>`).join('');
+  const nav = document.getElementById('amNav'); nav.innerHTML = AM_TABS.map(([k, t]) => `<button data-act="tab:${k}" class="${TAB === k ? 'on' : ''}"${!amProfile() || (k !== 'data' && k !== 'compare' && k !== 'value' && k !== 'library' && !ok) ? ' disabled' : ''}>${t}</button>`).join('');
   const pj = document.getElementById('amProj'); if (pj && document.activeElement !== pj) pj.value = S.project.name || '';
   const m = document.getElementById('amMain'); let h = '';
-  if (TAB === 'data') h = (ok ? '' : amHero()) + amPwBox() + amBriefBox() + `<div class="am-sheet" style="margin-top:16px">${aaPanel()}${C && C.error ? `<p class="callout">${esc(C.error)}</p>` : ''}${ok ? `<p style="margin-top:14px"><button class="btn primary" data-act="tab:story">Read the story →</button></p>` : ''}</div>`;
-  else if (TAB === 'compare') h = `<div class="am-sheet">${cmpHtml(ok ? C : null)}</div>`;
+  if (TAB === 'data') h = (ok ? '' : amHero()) + amPwBox() + amBriefBox() + amLocBox(C) + `<div class="am-sheet" style="margin-top:16px">${aaPanel()}${C && C.error ? `<p class="callout">${esc(C.error)}</p>` : ''}${ok ? `<p style="margin-top:14px"><button class="btn primary" data-act="tab:story">Read the story →</button></p>` : ''}</div>`;
+  else if (TAB === 'compare') h = `<div class="am-sheet">${cmpHtml(ok ? C : null)}</div>${amMultiHtml(ok ? C : null)}`;
+  else if (TAB === 'value') h = amValHtml(ok ? C : null);
   else if (TAB === 'library') h = '<div class="am-sheet" id="amLib"><p class="note">Opening your library…</p></div>';
   else if (!ok) h = amEmpty('Nothing to show yet');
   else if (TAB === 'story') h = `<div class="am-sheet"><div class="am-bar"><b>${esc(C.so.file || '')}</b><span class="note">${f0(C.tot.n)} assets${C.cur ? ' · ' + esc(C.cur) : ''}</span></div>${amBriefHtml()}${aaStoryHtml(C, aaChartSet(C, false))}</div>`;
@@ -2419,6 +2517,38 @@ document.addEventListener('dragleave', e => { const z = e.target && e.target.clo
 document.addEventListener('drop', e => { const z = e.target && e.target.closest && e.target.closest('#aaDrop'); if (!z) return; e.preventDefault(); z.classList.remove('over'); aaFiles(e.dataTransfer ? e.dataTransfer.files : []); });
 document.addEventListener('DOMContentLoaded', () => render());
 if (document.readyState !== 'loading') render();
+</script>
+<script>/* Help chat: answers from the FAQ (faq.json) in the browser, and sends anything else to the contact page. Nothing typed here is sent anywhere. */
+(function () {
+  if (window.__nvxChat) return; window.__nvxChat = 1;
+  var D = null, open = false, st = document.createElement('style');
+  st.textContent = '#nvxc-b{position:fixed;right:18px;bottom:18px;z-index:2147483000;font:600 15px/1 system-ui,sans-serif;background:#1f6f5c;color:#fff;border:0;border-radius:24px;padding:13px 18px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.25)}#nvxc{position:fixed;right:18px;bottom:72px;z-index:2147483000;width:min(380px,calc(100vw - 28px));height:min(520px,calc(100vh - 100px));display:none;flex-direction:column;background:#fff;color:#1b2220;border:1px solid #c9d1cb;border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,.28);font:14px/1.45 system-ui,sans-serif}#nvxc.on{display:flex}#nvxc header{background:#1f6f5c;color:#fff;padding:11px 14px;border-radius:12px 12px 0 0;font-weight:700;display:flex;justify-content:space-between;align-items:center}#nvxc header button{background:none;border:0;color:#fff;font-size:20px;cursor:pointer;line-height:1}#nvxm{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:8px}#nvxm div{max-width:90%;padding:8px 11px;border-radius:10px;white-space:pre-wrap}#nvxm .b{background:#eef2ef;align-self:flex-start}#nvxm .u{background:#1f6f5c;color:#fff;align-self:flex-end}#nvxm a{color:#1f6f5c;font-weight:600}#nvxq{display:flex;flex-wrap:wrap;gap:6px;padding:0 12px 8px}#nvxq button{font:12.5px system-ui,sans-serif;background:#fff;border:1px solid #1f6f5c;color:#1f6f5c;border-radius:14px;padding:5px 10px;cursor:pointer}#nvxc form{display:flex;gap:6px;padding:10px;border-top:1px solid #dfe5e0}#nvxc input{flex:1;font:14px system-ui,sans-serif;padding:9px;border:1px solid #b9c3bc;border-radius:6px;min-width:0}#nvxc form button{background:#1f6f5c;color:#fff;border:0;border-radius:6px;padding:0 14px;font-weight:700;cursor:pointer}#nvxc small{padding:0 12px 8px;color:#5b6761;font-size:11.5px}@media(prefers-color-scheme:dark){#nvxc{background:#1a2125;color:#e8ece9;border-color:#2e3a3f}#nvxm .b{background:#263238}#nvxc input{background:#12171a;color:#e8ece9;border-color:#3c4a50}#nvxq button{background:#1a2125;color:#6fcfb4;border-color:#6fcfb4}#nvxm a{color:#6fcfb4}#nvxc form{border-color:#2e3a3f}#nvxc small{color:#9aa8a0}}';
+  document.head.appendChild(st);
+  var b = document.createElement('button'); b.id = 'nvxc-b'; b.type = 'button'; b.textContent = 'Questions?'; b.setAttribute('aria-expanded', 'false'); b.setAttribute('aria-controls', 'nvxc');
+  var p = document.createElement('div'); p.id = 'nvxc'; p.setAttribute('role', 'dialog'); p.setAttribute('aria-label', 'Help chat');
+  p.innerHTML = '<header><span>Ask the Asset Manager guide</span><button type="button" aria-label="Close chat">×</button></header><div id="nvxm" aria-live="polite"></div><div id="nvxq"></div><small>Answers come from our FAQ and run in your browser; nothing you type is sent anywhere. Please do not enter confidential data.</small><form><input type="text" maxlength="200" aria-label="Your question" placeholder="Ask a question…" autocomplete="off"><button type="submit">Ask</button></form>';
+  document.body.appendChild(p); document.body.appendChild(b);
+  var M = p.querySelector('#nvxm'), Q = p.querySelector('#nvxq'), I = p.querySelector('input');
+  var STOP = /^(the|a|an|and|or|of|to|in|on|for|is|are|do|does|can|i|my|it|how|what|which|who|me|you|we|be|this|that|with|about|use|get|will|there|any)$/;
+  var tok = function (s) { return String(s || '').toLowerCase().replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).filter(function (w) { return w.length > 1 && !STOP.test(w); }).map(function (w) { return w.replace(/(ing|ed|es|s)$/, ''); }); };
+  var esc = function (t) { return String(t).replace(/[&<>]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]; }); };
+  function say(h, who) { var d = document.createElement('div'); d.className = who; if (who === 'u') d.textContent = h; else d.innerHTML = h; M.appendChild(d); M.scrollTop = M.scrollHeight; }
+  var contact = function () { return 'I cannot answer that from the FAQ. Please <a href="' + (D ? D.contact : 'contact.html') + '">use the contact page</a> or email <a href="mailto:' + (D ? D.email : '') + '">' + esc(D ? D.email : 'us') + '</a>, and a person will reply.'; };
+  function ask(q) {
+    q = q.trim(); if (!q) return; say(q, 'u');
+    if (!D) { say(contact(), 'b'); return; }
+    var t = tok(q), best = null, bs = 0;
+    if (/(human|person|someone|contact|email|phone|call|support|demo|demonstration|partner|price|cost|quote|invoice)/i.test(q) && !t.length) { say(contact(), 'b'); return; }
+    D.faqs.forEach(function (f) { var qt = tok(f.q), at = tok(f.a), s = 0; t.forEach(function (w) { if (qt.indexOf(w) >= 0) s += 3; else if (at.indexOf(w) >= 0) s += 1; }); if (s > bs) { bs = s; best = f; } });
+    if (best && bs >= 3 && bs >= t.length) say('<b>' + esc(best.q) + '</b>\n' + esc(best.a) + '\n\n<a href="faq.html">More on the FAQ page</a> · <a href="' + D.contact + '">Still unsure? Contact us</a>', 'b');
+    else say(contact(), 'b');
+  }
+  function show() { open = !open; p.classList.toggle('on', open); b.setAttribute('aria-expanded', open); if (open) { I.focus(); if (!M.children.length) { say('Hello. I answer questions about the Asset Manager from our FAQ. For anything else I will point you to a person.', 'b'); } } }
+  b.onclick = show; p.querySelector('header button').onclick = show;
+  p.addEventListener('keydown', function (e) { if (e.key === 'Escape' && open) { show(); b.focus(); } });
+  p.querySelector('form').onsubmit = function (e) { e.preventDefault(); var v = I.value; I.value = ''; ask(v); };
+  fetch('faq.json').then(function (r) { return r.json(); }).then(function (j) { D = j; j.faqs.slice(0, 5).forEach(function (f) { var c = document.createElement('button'); c.type = 'button'; c.textContent = f.q; c.onclick = function () { ask(f.q); }; Q.appendChild(c); }); }).catch(function () { /* the chat then sends every question to the contact page */ });
+})();
 </script>
 </body>
 </html>
