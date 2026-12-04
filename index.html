@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; media-src 'none'; script-src 'sha256-xqkVjDrYugY0AlUvUjxymKRS0+Y8XaCsMHlxmDETHPU=' 'sha256-68TBggQtiMDmDdysuD/leNOVtPl90vHtQuJnUev5tXM=' 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' blob: data: https://mookehfmbvifgteypulc.supabase.co; base-uri 'none'; object-src 'none'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; media-src 'none'; script-src 'sha256-pvroGio4+ciWpfnK4O+MKaLzLswsbdqJOxEgNr7ue7Y=' 'sha256-68TBggQtiMDmDdysuD/leNOVtPl90vHtQuJnUev5tXM=' 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' blob: data: https://mookehfmbvifgteypulc.supabase.co; base-uri 'none'; object-src 'none'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Asset Valuation and Management Tool – NexvoraHub Asset Manager</title>
@@ -2131,7 +2131,7 @@ function amOls(x, y) { // y = a + b x: slope, its interval and p-value, R square
   return { n, slope: b, icpt: a, se, lo: b - tq * se, hi: b + tq * se, p: t == null ? null : amTp(t, n - 2), r2: syy > 0 ? 1 - sse / syy : null, rse, skew: m2 > 0 ? m3 / Math.pow(m2, 1.5) : null, kurt: m2 > 0 ? m4 / (m2 * m2) - 3 : null, big: rse > 0 ? res.filter(e => Math.abs(e / rse) > 3).length : 0 };
 }
 const amSt = new WeakMap();
-const AM_PAIRS = [['repl', 'replacement_cost', 'Replacement cost', r => r.repl > 0 ? r.repl : null], ['energy', 'energy', 'Energy use', r => r.x && r.x.energy != null && isFinite(r.x.energy) && r.x.energy >= 0 ? r.x.energy : null], ['maint', 'maint_pct', 'Maintenance as a share of cost', r => r.mr], ['fails', 'failures', 'Failures (12 months)', r => r.fails], ['cond', 'condition', 'Condition rating (1 best, 5 worst)', r => r.hasCond ? r.cond : null], ['gap', 'nbv_gap_pct', 'Recorded book value against calculated, as a share of cost', r => r.dev != null && r.cost > 0 ? r.dev / r.cost : null]];
+const AM_PAIRS = [['repl', 'repl_calc', 'Replacement cost', r => r.repl > 0 ? r.repl : null], ['energy', 'energy', 'Energy use', r => r.x && r.x.energy != null && isFinite(r.x.energy) && r.x.energy >= 0 ? r.x.energy : null], ['maint', 'maint_pct', 'Maintenance as a share of cost', r => r.mr], ['fails', 'failures', 'Failures (12 months)', r => r.fails], ['cond', 'condition', 'Condition rating (1 best, 5 worst)', r => r.hasCond ? r.cond : null], ['gap', 'nbv_gap_pct', 'Recorded book value against calculated, as a share of cost', r => r.dev != null && r.cost > 0 ? r.dev / r.cost : null]];
 function amDrcAlt(C, res, lf, di) { let t = 0; C.rows.forEach(r => { if (r.age == null) return; let repl = r.repl; if (r.replSrc === 'indexed' && di) repl = r.cost * Math.pow(1 + C.infl + di, r.age); if (!(repl > 0)) return; const L = r.life * lf, tt = Math.min(r.age, L); t += repl * (res + (1 - res) * (1 - tt / L)); }); return t; }
 function amStats(C) { // all statistics for the loaded register, calculated once
   if (amSt.has(C)) return amSt.get(C); const rows = C.rows, V = [];
