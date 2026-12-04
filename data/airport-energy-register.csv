@@ -1,0 +1,157 @@
+Asset tag,Description,Category,Location,Manufacturer,Install year,Purchase cost,Useful life (years),Replacement cost,Condition (1 best - 5 worst),Downtime (hours),Utilisation %,Energy use (kWh a year),Energy cost (USD a year),Status,Site ID,Country
+KVL-140131,Diesel Standby Generator #1,Standby Generator,Central Utility Plant,Cummins,2003,559220,30,1071523,4,1279,52.7,64319.0,6438.0,In service,KVL,United States
+JFK-005912,Diesel Standby Generator #4,Standby Generator,Central Utility Plant,MTU,2008,453060,30,748839,3,1288,38.8,14610.0,1663.0,In service,JFK,United States
+CAK-046829,Diesel Standby Generator #1,Standby Generator,Central Utility Plant,MTU,2015,574620,30,772241,1,955,37.9,21935.0,2280.0,In service,CAK,United States
+TUL-119255,Diesel Standby Generator #1,Standby Generator,Central Utility Plant,Kohler,2018,640120,30,787267,1,1139,38.2,28496.0,3127.0,In service,TUL,United States
+BWI-023368,Medium-Voltage Transformer #4,Electrical,Airfield Substation,Eaton,2010,113790,40,177281,3,1086,48.2,75527.0,7646.0,In service,BWI,United States
+SRQ-115253,Medium-Voltage Transformer #3,Electrical,Airfield Substation,Eaton,2018,194210,40,238854,1,1235,55.0,221359.0,22712.0,In service,SRQ,United States
+IAD-024862,Medium-Voltage Transformer #1,Electrical,Airfield Substation,ABB,2014,180100,40,249301,1,1086,49.8,151960.0,15393.0,In service,IAD,United States
+CLT-013003,Medium-Voltage Transformer #11,Electrical,Airfield Substation,ABB,2009,134150,40,215271,3,1244,47.8,239027.0,25007.0,In service,CLT,United States
+LIH-143306,UPS System Terminal B #1,Electrical,Terminal B - Terminal Roof/Plant,Vertiv,2016,174760,15,228022,3,1165,56.5,59475.0,5949.0,In service,LIH,United States
+CMH-050280,UPS System Terminal A #2,Electrical,Terminal A - Gate Area,Eaton,2012,75290,15,110566,4,937,48.2,195440.0,19103.0,In service,CMH,United States
+OMA-092059,UPS System Terminal A #1,Electrical,Terminal A - Security Checkpoint,Schneider Electric,2016,183540,15,239478,3,1209,49.6,197586.0,20583.0,In service,OMA,United States
+LFT-079618,UPS System Terminal A #1,Electrical,Terminal A - Security Checkpoint,Vertiv,2001,18070,15,36733,5,990,53.0,200606.0,19584.0,In service,LFT,United States
+MKK-143879,Main Switchgear #1,Electrical,Airfield Substation,Schneider Electric,1993,107750,35,277465,4,1253,56.3,131007.0,13391.0,In service,MKK,United States
+SAN-025371,Main Switchgear #2,Electrical,Airfield Substation,Schneider Electric,2000,111930,35,234357,4,972,50.4,94109.0,9198.0,In service,SAN,United States
+SFB-110068,Main Switchgear #1,Electrical,Airfield Substation,Schneider Electric,2017,187800,35,237899,1,990,52.1,38073.0,3723.0,In service,SFB,United States
+MVY-088788,Main Switchgear #1,Electrical,Airfield Substation,Siemens,2014,229260,35,317349,1,885,50.1,67410.0,6484.0,In service,MVY,United States
+SUX-116323,Escalator Terminal A #6,Vertical Transport,Terminal A - Terminal Roof/Plant,Schindler,2013,142040,25,202515,3,1025,65.2,43252.0,4091.0,In service,SUX,United States
+GRR-066455,Escalator Terminal A #6,Vertical Transport,Terminal A - Departures Level,KONE,2015,174650,25,234715,3,981,65.1,33879.0,3182.0,In service,GRR,United States
+SCM-125773,Escalator Terminal A #1,Vertical Transport,Terminal A - Back-of-House,KONE,2014,77640,25,107472,3,1007,65.1,79206.0,7489.0,In service,SCM,United States
+DFW-003599,Escalator Terminal B #9,Vertical Transport,Terminal B - Mechanical Room,KONE,2010,92270,25,143754,3,955,64.4,54035.0,5049.0,In service,DFW,United States
+UST-110757,Passenger Elevator Terminal A #2,Vertical Transport,Terminal A - Concourse,Schindler,2008,121140,25,200226,4,1139,61.1,45815.0,4442.0,In service,UST,United States
+BIS-043212,Passenger Elevator Terminal A #2,Vertical Transport,Terminal A - Security Checkpoint,Schindler,2001,107330,25,218180,5,1077,60.6,28017.0,2674.0,In service,BIS,United States
+TWF-120832,Passenger Elevator Terminal A #4,Vertical Transport,Terminal A - Departures Level,ThyssenKrupp,2018,183640,25,225854,1,1279,59.7,23538.0,2341.0,In service,TWF,United States
+APF-038188,Passenger Elevator Terminal A #1,Vertical Transport,Terminal A - Terminal Roof/Plant,Otis,2012,91740,25,134723,3,1034,61.0,53460.0,5057.0,In service,APF,United States
+EVV-060004,Moving Walkway Terminal A #2,Vertical Transport,Terminal A - Mechanical Room,Schindler,2000,74360,25,155693,5,1130,67.7,76188.0,7368.0,In service,EVV,United States
+LUP-143805,Moving Walkway Terminal A #1,Vertical Transport,Terminal A - Mechanical Room,Otis,1996,121990,25,287477,5,1165,67.2,50654.0,4939.0,In service,LUP,United States
+MCO-010729,Moving Walkway Terminal C #13,Vertical Transport,Terminal C - Security Checkpoint,Otis,2022,282420,25,308608,1,1069,67.2,40199.0,3837.0,In service,MCO,United States
+LBB-078127,Moving Walkway Terminal A #2,Vertical Transport,Terminal A - Concourse,Schindler,2010,86890,25,135372,3,1016,67.9,84501.0,7973.0,In service,LBB,United States
+EMK-127454,Potable Water Treatment Plant #1,Water Treatment,Water Treatment Plant,Xylem,2013,3288220,30,4688215,3,1042,77.2,6371285.0,599758.0,In service,EMK,United States
+HLN-069598,Potable Water Treatment Plant #1,Water Treatment,Water Treatment Plant,Xylem,2014,1504890,30,2083120,3,1095,75.9,5339760.0,507952.0,In service,HLN,United States
+GRK-066267,Potable Water Treatment Plant #1,Water Treatment,Water Treatment Plant,Xylem,2020,3557250,30,4123828,1,1288,77.3,2288719.0,225630.0,In service,GRK,United States
+OTH-094130,Potable Water Treatment Plant #1,Water Treatment,Water Treatment Plant,Xylem,2014,3274720,30,4532978,3,972,77.1,3548094.0,329547.0,In service,OTH,United States
+TEB-117770,Booster Pump Station #1,Water Treatment,Water Treatment Plant,Grundfos,2012,92130,20,135296,4,1034,67.8,230244.0,21988.0,In service,TEB,United States
+SNA-114049,Booster Pump Station #2,Water Treatment,Water Treatment Plant,Xylem,2011,123330,20,186548,4,1226,65.7,480797.0,47859.0,In service,SNA,United States
+MCG-133439,Booster Pump Station #1,Water Treatment,Water Treatment Plant,KSB,2022,168130,20,183720,1,1253,67.6,439782.0,43945.0,In service,MCG,United States
+OGS-091007,Booster Pump Station #1,Water Treatment,Water Treatment Plant,Grundfos,2006,35940,20,63021,5,972,68.0,68478.0,6461.0,In service,OGS,United States
+FAT-060793,Sewage Treatment Plant #1,Sewage Treatment,Wastewater Treatment Plant,Xylem,2002,4651820,30,9180769,4,1016,80.2,4797867.0,447158.0,In service,FAT,United States
+GEG-063924,Sewage Treatment Plant #1,Sewage Treatment,Wastewater Treatment Plant,Evoqua,2011,4318060,30,6531453,3,1244,79.4,4429615.0,430815.0,In service,GEG,United States
+PHF-096700,Sewage Treatment Plant #1,Sewage Treatment,Wastewater Treatment Plant,Xylem,2008,7492120,30,12383333,3,1279,80.5,4327691.0,423449.0,In service,PHF,United States
+MDW-083628,Sewage Treatment Plant #1,Sewage Treatment,Wastewater Treatment Plant,Xylem,2005,2789100,30,5037425,4,972,79.0,1405608.0,129944.0,In service,MDW,United States
+DEN-004868,Lift/Sewage Pump #4,Sewage Treatment,Wastewater Treatment Plant,Grundfos,2010,19870,20,30957,4,894,65.9,158981.0,14789.0,In service,DEN,United States
+MWL-089072,Lift/Sewage Pump #1,Sewage Treatment,Wastewater Treatment Plant,Xylem,2001,26510,20,53889,5,1253,66.0,94472.0,9488.0,In service,MWL,United States
+MCI-027912,Lift/Sewage Pump #4,Sewage Treatment,Wastewater Treatment Plant,Grundfos,2021,80730,20,90862,1,1060,66.1,56194.0,5418.0,In service,MCI,United States
+ILM-073298,Lift/Sewage Pump #2,Sewage Treatment,Wastewater Treatment Plant,Grundfos,2007,49080,20,83555,4,1034,65.5,87375.0,8377.0,In service,ILM,United States
+DTW-020164,Baggage Claim Carousel Terminal B #4,Arrival Hall,Terminal B - Arrivals Hall,Siemens Logistics,2014,286930,25,397178,3,1191,57.9,36664.0,3624.0,In service,DTW,United States
+TXK-121031,Baggage Claim Carousel Terminal A #2,Arrival Hall,Terminal A - Arrivals Hall,Siemens Logistics,2008,272300,25,450070,4,1016,58.2,37943.0,3604.0,In service,TXK,United States
+IAD-024923,Baggage Claim Carousel Terminal A #3,Arrival Hall,Terminal A - Arrivals Hall,Vanderlande,2017,429150,25,543634,1,1086,57.7,46870.0,4500.0,In service,IAD,United States
+KWN-136840,Baggage Claim Carousel Terminal A #1,Arrival Hall,Terminal A - Arrivals Hall,Vanderlande,2007,281120,25,478588,4,1314,57.7,36711.0,3665.0,In service,KWN,United States
+ATL-000176,Passenger Boarding Bridge Terminal D #16,Arrival Hall,Terminal D - Arrivals Hall,ThyssenKrupp,2010,585500,25,912190,3,1235,53.0,98511.0,9540.0,In service,ATL,United States
+HOB-069797,Passenger Boarding Bridge Terminal A #2,Arrival Hall,Terminal A - Arrivals Hall,JBT AeroTech,1999,346910,25,748143,5,1183,54.0,155167.0,14942.0,In service,HOB,United States
+MKE-085648,Passenger Boarding Bridge Terminal B #3,Arrival Hall,Terminal B - Arrivals Hall,ThyssenKrupp,2016,409190,25,533900,3,929,48.9,65534.0,6020.0,In service,MKE,United States
+HGR-068858,Passenger Boarding Bridge Terminal A #3,Arrival Hall,Terminal A - Arrivals Hall,CIMC-TianDa,2020,511460,25,592922,1,1253,52.3,95552.0,9383.0,In service,HGR,United States
+MCO-010868,Cargo Sortation Conveyor System #2,Cargo Handling,Cargo Complex South,Vanderlande,2019,4602000,25,5495029,1,1069,59.4,1002234.0,93891.0,In service,MCO,United States
+SBD-108720,Cargo Sortation Conveyor System #1,Cargo Handling,Cargo Complex North,Daifuku,2008,6659360,25,11006907,4,1183,59.5,2172592.0,208678.0,In service,SBD,United States
+ROC-105596,Cargo Sortation Conveyor System #1,Cargo Handling,Cargo Complex North,Siemens Logistics,2017,2036470,25,2579739,1,1244,59.4,2025770.0,195731.0,In service,ROC,United States
+CLT-013236,Cargo Sortation Conveyor System #2,Cargo Handling,Air Freight Terminal,Siemens Logistics,2005,2979480,25,5381272,4,1244,57.9,2345874.0,227647.0,In service,CLT,United States
+PHX-014418,Cargo Forklift #10,Cargo Handling,Air Freight Terminal,Toyota,2010,128590,12,200339,5,1016,34.5,8052.0,823.0,In service,PHX,United States
+PIT-098225,Cargo Forklift #5,Cargo Handling,Cargo Complex South,Toyota,2011,60360,12,91300,5,1218,36.1,6908.0,744.0,In service,PIT,United States
+SYR-117170,Cargo Forklift #4,Cargo Handling,Cargo Complex North,Crown,2002,47760,12,94258,5,1139,35.8,14058.0,1478.0,In service,SYR,United States
+LIH-143405,Cargo Forklift #5,Cargo Handling,Air Freight Terminal,Hyster,2021,113960,12,128263,3,1165,35.0,6400.0,684.0,In service,LIH,United States
+MSY-029460,Cold Chain Storage Refrigeration #1,Cargo Handling,Cargo Complex South,Johnson Controls,2000,453700,20,949947,5,1165,57.3,1378328.0,131590.0,In service,MSY,United States
+BUF-045564,Cold Chain Storage Refrigeration #1,Cargo Handling,Air Freight Terminal,Carrier,2004,383530,20,713479,5,999,48.2,1758092.0,168355.0,In service,BUF,United States
+DFW-003828,Cold Chain Storage Refrigeration #2,Cargo Handling,Cargo Complex South,Daikin,2002,234420,20,462648,5,955,53.4,1171404.0,108226.0,In service,DFW,United States
+RIC-103853,Cold Chain Storage Refrigeration #1,Cargo Handling,Cargo Complex South,Carrier,2017,717520,20,908933,3,885,49.7,1159668.0,107376.0,In service,RIC,United States
+SBY-109534,Air Handling Unit Terminal A #3,HVAC,Terminal A - Terminal Roof/Plant,Daikin,2019,261690,20,312472,1,1314,50.6,236165.0,25516.0,In service,SBY,United States
+LAS-009768,Air Handling Unit Terminal C #56,HVAC,Terminal C - Mechanical Room,York,2018,152350,20,187371,3,999,53.4,305647.0,30060.0,In service,LAS,United States
+HIB-069251,Air Handling Unit Terminal A #9,HVAC,Terminal A - Mechanical Room,Daikin,2001,176810,20,359418,5,1288,44.6,387833.0,41866.0,In service,HIB,United States
+BQK-044366,Air Handling Unit Terminal A #1,HVAC,Terminal A - Back-of-House,Daikin,2009,129600,20,207970,4,1253,56.7,643227.0,66887.0,In service,BQK,United States
+OGG-144580,Centrifugal Chiller #3,Chiller,Central Utility Plant,Carrier,2021,401780,25,452207,1,1288,55.4,1632399.0,168942.0,In service,OGG,United States
+DLH-055765,Centrifugal Chiller #1,Chiller,Central Utility Plant,Daikin,2008,612640,25,1012601,4,1165,18.1,1080176.0,112196.0,In service,DLH,United States
+MSY-029493,Centrifugal Chiller #3,Chiller,Central Utility Plant,York,2001,159790,25,324820,5,1165,40.5,925905.0,96064.0,In service,MSY,United States
+OME-135102,Centrifugal Chiller #1,Chiller,Central Utility Plant,Carrier,2006,880490,25,1543945,4,1332,10.9,520976.0,58651.0,In service,OME,United States
+MSN-088006,Cooling Tower #1,Chiller,Central Utility Plant,BAC,2005,190080,25,343306,4,929,21.2,79769.0,7876.0,In service,MSN,United States
+STL-027500,Cooling Tower #3,Chiller,Central Utility Plant,BAC,2006,50160,25,87956,4,920,25.8,145757.0,14383.0,In service,STL,United States
+MSY-029496,Cooling Tower #3,Chiller,Central Utility Plant,Marley,2011,149190,25,225663,3,1165,40.3,188427.0,19555.0,In service,MSY,United States
+ORT-135368,Cooling Tower #1,Chiller,Central Utility Plant,Evapco,2006,191040,25,334990,4,1121,9.2,69031.0,7756.0,In service,ORT,United States
+BRW-125136,Hot Water Boiler #1,HVAC,Central Utility Plant,AERCO,2020,52890,25,61314,1,929,49.6,17899.0,1693.0,In service,BRW,United States
+ROW-106044,Hot Water Boiler #1,HVAC,Central Utility Plant,Lochinvar,2019,172950,25,206511,1,1218,16.6,8477.0,929.0,In service,ROW,United States
+CMX-051009,Hot Water Boiler #1,HVAC,Central Utility Plant,AERCO,2020,146190,25,169474,1,1323,21.4,4719.0,535.0,In service,CMX,United States
+CLT-013348,Hot Water Boiler #4,HVAC,Central Utility Plant,Cleaver-Brooks,2001,44440,25,90337,5,1244,14.4,2716.0,305.0,In service,CLT,United States
+PBG-095105,CT Checkpoint Scanner Terminal A #2,Security,Terminal A - Mechanical Room,Analogic,2009,388150,12,622867,5,1270,66.4,22208.0,2202.0,In service,PBG,United States
+CYS-053766,CT Checkpoint Scanner Terminal A #2,Security,Terminal A - Terminal Roof/Plant,Analogic,2015,294730,12,396092,4,1034,65.3,27175.0,2575.0,In service,CYS,United States
+TPA-PNL-373,CT Checkpoint Scanner panel meter (4 devices),Security,Terminal A - Terminal Roof/Plant,Various,2003,1571010,12,3010218,4,1156,67.7,39378.0,3828.0,In service,TPA,United States
+ENA-127676,CT Checkpoint Scanner Terminal A #1,Security,Terminal A - Concourse,Rapiscan,2010,197220,12,307262,5,1358,66.9,21073.0,2126.0,In service,ENA,United States
+CLT-013394,Hold Baggage Screening (EDS) Terminal B #4,Security,Terminal B - Concourse,L3Harris,2019,1766140,15,2108864,3,1244,68.3,172925.0,17077.0,In service,CLT,United States
+GUC-068055,Hold Baggage Screening (EDS) Terminal A #1,Security,Terminal A - Departures Level,L3Harris,2011,1023450,15,1548060,4,1183,67.7,107996.0,10526.0,In service,GUC,United States
+PIH-097798,Hold Baggage Screening (EDS) Terminal A #1,Security,Terminal A - Departures Level,L3Harris,2015,1269520,15,1706129,4,1218,69.2,191505.0,18773.0,In service,PIH,United States
+CMX-051014,Hold Baggage Screening (EDS) Terminal A #1,Security,Terminal A - Departures Level,Smiths Detection,2014,507350,15,702291,4,1323,69.3,197249.0,19794.0,In service,CMX,United States
+IRK-074840,Airfield LED Edge Lighting Circuit #6,Lighting,Runway 1 Airfield,ADB Safegate,2016,134390,20,175348,3,1305,26.3,10771.0,1136.0,In service,IRK,United States
+DSM-056593,Airfield LED Edge Lighting Circuit #4,Lighting,Apron East,ADB Safegate,2007,75220,20,128057,4,1139,27.5,29492.0,2998.0,In service,DSM,United States
+OWB-094424,Airfield LED Edge Lighting Circuit #4,Lighting,Runway 1 Airfield,Eaton,2003,92260,20,176780,5,1209,26.5,28355.0,2907.0,In service,OWB,United States
+SOW-114622,Airfield LED Edge Lighting Circuit #5,Lighting,Runway 1 Airfield,OCEM,2011,24080,20,36423,4,1209,27.0,14302.0,1462.0,In service,SOW,United States
+OKC-091509,Constant Current Regulator (Airfield) #10,Lighting,Apron West,ADB Safegate,2006,28930,20,50729,5,876,27.0,69909.0,6651.0,In service,OKC,United States
+LAF-077301,Constant Current Regulator (Airfield) #5,Lighting,Runway 1 Airfield,Eaton,2013,20110,20,28672,3,1086,26.1,24025.0,2350.0,In service,LAF,United States
+EUG-059926,Constant Current Regulator (Airfield) #1,Lighting,Apron East,ADB Safegate,1996,16970,20,39991,5,1148,26.4,45613.0,4649.0,In service,EUG,United States
+FRD-061554,Constant Current Regulator (Airfield) #2,Lighting,Apron East,OCEM,2022,22490,20,24575,1,1279,26.2,29717.0,3094.0,In service,FRD,United States
+BNA-028714,Terminal LED Lighting Zone Terminal A #24,Lighting,Terminal A - Back-of-House,Acuity Brands,2013,98370,15,140252,4,1042,70.5,126366.0,12139.0,In service,BNA,United States
+OME-135192,Terminal LED Lighting Zone Terminal A #7,Lighting,Terminal A - Gate Area,Signify,2011,53970,15,81634,5,1332,70.7,143796.0,14627.0,In service,OME,United States
+LAL-077494,Terminal LED Lighting Zone Terminal A #4,Lighting,Terminal A - Departures Level,Signify,2009,20960,15,33635,5,1156,71.0,166847.0,16410.0,In service,LAL,United States
+CVG-031752,Terminal LED Lighting Zone Terminal B #24,Lighting,Terminal B - Gate Area,Acuity Brands,2019,38290,15,45720,3,1042,69.4,123327.0,11843.0,In service,CVG,United States
+BLI-043717,High-Mast Apron Floodlight #2,Lighting,Apron West,Eaton,2018,31330,20,38532,3,1156,25.9,14588.0,1482.0,In service,BLI,United States
+FAI-128034,High-Mast Apron Floodlight #5,Lighting,Taxiway System,Hubbell,2003,9930,20,19027,5,920,25.5,31082.0,2942.0,In service,FAI,United States
+PHL-022050,High-Mast Apron Floodlight #18,Lighting,Apron East,Eaton,2021,11370,20,12797,1,999,26.6,12588.0,1231.0,In service,PHL,United States
+CID-049166,High-Mast Apron Floodlight #6,Lighting,Taxiway System,Eaton,2020,28540,20,33086,1,885,27.0,24949.0,2355.0,In service,CID,United States
+LNY-144397,Fire Pump #1,Fire Protection,Central Utility Plant,Clarke,2016,162000,25,211373,1,1218,12.4,26585.0,3000.0,In service,LNY,United States
+PNS-099371,Fire Pump #1,Fire Protection,Central Utility Plant,Clarke,2021,86740,25,97627,1,955,12.1,19796.0,2059.0,In service,PNS,United States
+ICT-072858,Fire Pump #1,Fire Protection,Central Utility Plant,Patterson,2004,55020,25,102353,4,1077,12.1,21189.0,2290.0,In service,ICT,United States
+KMO-133400,Fire Pump #1,Fire Protection,Central Utility Plant,Aurora,2013,134110,25,191209,3,1270,12.1,12866.0,1468.0,In service,KMO,United States
+OAK-090685,Foam/Sprinkler Suppression System Terminal B #5,Fire Suppression,Terminal B - Departures Level,Kidde,2023,785870,30,833729,1,929,88.3,10940.0,983.0,In service,OAK,United States
+MKE-085960,Foam/Sprinkler Suppression System Terminal A #4,Fire Suppression,Terminal A - Back-of-House,Johnson Controls (Tyco),2003,121590,30,232979,4,929,87.8,17012.0,1527.0,In service,MKE,United States
+CLE-PNL-743,Foam/Sprinkler Suppression System panel meter (2 devices),Fire Suppression,Terminal B - Security Checkpoint,Various,2014,967480,30,1339219,2,1130,87.4,13710.0,1274.0,In service,CLE,United States
+LWB-PNL-1201,Foam/Sprinkler Suppression System panel meter (2 devices),Fire Suppression,Terminal A - Concourse,Various,2010,891530,30,1388975,3,1130,88.8,16629.0,1547.0,In service,LWB,United States
+TPA-026274,Baggage Tractor (Tug) #13,Vehicle,Fleet Maintenance Garage,TLD,2009,30570,10,49056,5,1156,36.4,2170.0,231.0,In service,TPA,United States
+SOW-114659,Baggage Tractor (Tug) #6,Vehicle,Airside Operations Yard,Charlatte,2019,55370,10,66115,4,1209,35.3,5967.0,640.0,In service,SOW,United States
+BFL-041652,Baggage Tractor (Tug) #1,Vehicle,Fleet Maintenance Garage,Toyota,2003,39860,10,76376,5,1183,35.2,1913.0,204.0,In service,BFL,United States
+STC-115905,Baggage Tractor (Tug) #1,Vehicle,Fleet Maintenance Garage,Charlatte,2006,34940,10,61268,5,1051,35.9,1758.0,182.0,In service,STC,United States
+CHS-048952,Baggage Handling System PLC Cabinet Terminal A #1,Terminal Control,Terminal A - Departures Level,Siemens,2023,102610,15,108859,1,1069,88.8,30557.0,2814.0,In service,CHS,United States
+ACV-035962,Baggage Handling System PLC Cabinet Terminal A #1,Terminal Control,Terminal A - Mechanical Room,Schneider Electric,2011,138370,15,209297,5,1016,88.8,23852.0,2175.0,In service,ACV,United States
+TWF-120982,Baggage Handling System PLC Cabinet Terminal A #1,Terminal Control,Terminal A - Security Checkpoint,Schneider Electric,2019,254450,15,303827,3,1279,87.7,30350.0,2895.0,In service,TWF,United States
+WBB-146151,Baggage Handling System PLC Cabinet Terminal A #1,Terminal Control,Terminal A - Concourse,Schneider Electric,2014,65500,15,90667,4,1130,86.3,25387.0,2360.0,In service,WBB,United States
+HSL-PNL-1932,Automated Passport Control Kiosk panel meter (4 devices),Arrival Hall,Terminal A - Arrivals Hall,Various,2000,64680,10,135426,4,1200,67.4,14210.0,1395.0,In service,HSL,United States
+ORH-PNL-1372,Automated Passport Control Kiosk panel meter (4 devices),Arrival Hall,Terminal A - Arrivals Hall,Various,2010,74860,10,116629,4,911,67.4,15295.0,1411.0,In service,ORH,United States
+LAW-PNL-1145,Automated Passport Control Kiosk panel meter (4 devices),Arrival Hall,Terminal A - Arrivals Hall,Various,2009,73540,10,118010,4,990,67.9,12458.0,1174.0,In service,LAW,United States
+SHR-PNL-1657,Automated Passport Control Kiosk panel meter (4 devices),Arrival Hall,Terminal A - Arrivals Hall,Various,2007,82180,10,139906,5,1042,65.8,13195.0,1254.0,In service,SHR,United States
+PHX-PNL-191,Walk-Through Metal Detector panel meter (50 devices),Security,Terminal C - Departures Level,Various,1997,256060,12,585847,4,1016,74.5,43233.0,4056.0,In service,PHX,United States
+JFK-PNL-081,Walk-Through Metal Detector panel meter (50 devices),Security,Terminal C - Gate Area,Various,1993,259650,12,668620,4,1288,73.6,39322.0,3885.0,In service,JFK,United States
+MSP-PNL-253,Walk-Through Metal Detector panel meter (50 devices),Security,Terminal B - Gate Area,Various,1996,198130,12,466906,5,1305,74.2,44857.0,4449.0,In service,MSP,United States
+CLT-PNL-175,Walk-Through Metal Detector panel meter (50 devices),Security,Terminal A - Back-of-House,Various,1996,267760,12,630994,4,1244,73.5,44146.0,4329.0,In service,CLT,United States
+JFK-PNL-082,CCTV Camera panel meter (220 devices),Security,Terminal C - Concourse,Various,1997,546980,10,1251451,5,1288,88.1,63687.0,6081.0,In service,JFK,United States
+DEN-PNL-066,CCTV Camera panel meter (220 devices),Security,Terminal C - Terminal Roof/Plant,Various,1995,510710,10,1239627,5,894,87.1,69564.0,6205.0,In service,DEN,United States
+RSW-PNL-1580,CCTV Camera panel meter (110 devices),Security,Terminal B - Departures Level,Various,1993,222180,10,572132,5,999,87.8,33639.0,3059.0,In service,RSW,United States
+PNS-PNL-1462,CCTV Camera panel meter (110 devices),Security,Terminal B - Gate Area,Various,1996,268600,10,632973,4,955,87.0,32710.0,2950.0,In service,PNS,United States
+ATL-PNL-005,Access Control Panel panel meter (40 devices),Security,Terminal C - Security Checkpoint,Various,1997,231260,12,529106,4,1235,88.9,37468.0,3545.0,In service,ATL,United States
+PHX-PNL-193,Access Control Panel panel meter (40 devices),Security,Terminal B - Back-of-House,Various,1996,234460,12,552520,4,1016,88.8,43255.0,3945.0,In service,PHX,United States
+DEN-PNL-067,Access Control Panel panel meter (40 devices),Security,Terminal C - Terminal Roof/Plant,Various,1993,187660,12,483240,4,894,87.3,42630.0,3803.0,In service,DEN,United States
+LAX-PNL-021,Access Control Panel panel meter (40 devices),Security,Terminal C - Departures Level,Various,1993,212870,12,548158,4,990,88.9,36929.0,3349.0,In service,LAX,United States
+DTW-PNL-274,Clean-Agent Suppression (Data/Control Rooms) panel meter (6 devices),Fire Suppression,Terminal A - Security Checkpoint,Various,2002,310190,20,612187,4,1191,89.2,22559.0,2120.0,In service,DTW,United States
+DEN-PNL-071,Clean-Agent Suppression (Data/Control Rooms) panel meter (6 devices),Fire Suppression,Terminal D - Departures Level,Various,2011,434960,20,657916,2,894,88.9,22248.0,1985.0,In service,DEN,United States
+ORD-PNL-041,Clean-Agent Suppression (Data/Control Rooms) panel meter (6 devices),Fire Suppression,Terminal A - Mechanical Room,Various,2003,365180,20,699723,3,929,88.1,22832.0,2051.0,In service,ORD,United States
+SEA-PNL-118,Clean-Agent Suppression (Data/Control Rooms) panel meter (6 devices),Fire Suppression,Terminal D - Concourse,Various,1998,336640,20,747775,4,1244,87.8,22924.0,2172.0,In service,SEA,United States
+BWI-PNL-324,Addressable Fire Alarm Panel panel meter (6 devices),Fire Protection,Terminal B - Mechanical Room,Various,1995,333070,15,808448,4,1086,86.4,41284.0,3807.0,In service,BWI,United States
+LIH-PNL-2097,Addressable Fire Alarm Panel panel meter (6 devices),Fire Protection,Terminal B - Departures Level,Various,2007,326620,15,556049,4,1165,88.4,32514.0,3041.0,In service,LIH,United States
+CMH-PNL-753,Addressable Fire Alarm Panel panel meter (6 devices),Fire Protection,Terminal B - Departures Level,Various,1999,197430,15,425776,4,937,88.3,37314.0,3356.0,In service,CMH,United States
+ORF-PNL-1367,Addressable Fire Alarm Panel panel meter (6 devices),Fire Protection,Terminal B - Terminal Roof/Plant,Various,2003,258790,15,495868,4,1296,88.2,31489.0,3011.0,In service,ORF,United States
+IND-PNL-1099,Building Management System (BMS) Controller panel meter (3 devices),Terminal Control,Terminal B - Mechanical Room,Various,1997,432760,15,990124,4,1069,88.6,48281.0,4443.0,In service,IND,United States
+BNA-PNL-429,Building Management System (BMS) Controller panel meter (3 devices),Terminal Control,Terminal B - Back-of-House,Various,2014,370920,15,513440,3,1042,87.9,26640.0,2440.0,In service,BNA,United States
+GEG-PNL-951,Building Management System (BMS) Controller panel meter (3 devices),Terminal Control,Terminal B - Mechanical Room,Various,2002,298490,15,589096,4,1244,87.1,24528.0,2327.0,In service,GEG,United States
+CLT-PNL-184,Building Management System (BMS) Controller panel meter (6 devices),Terminal Control,Terminal A - Security Checkpoint,Various,2000,710340,15,1487294,4,1244,87.3,73706.0,6991.0,In service,CLT,United States
+GAM-PNL-1924,Flight Information Display (FIDS) Wall panel meter (20 devices),Terminal Control,Terminal A - Back-of-House,Various,1996,194260,8,457786,5,990,70.0,42223.0,4002.0,In service,GAM,United States
+TKF-PNL-1769,Flight Information Display (FIDS) Wall panel meter (20 devices),Terminal Control,Terminal A - Departures Level,Various,1995,211280,8,512832,5,1025,69.6,63479.0,6071.0,In service,TKF,United States
+ABQ-PNL-500,Flight Information Display (FIDS) Wall panel meter (20 devices),Terminal Control,Terminal A - Back-of-House,Various,2001,184650,8,375355,5,1016,70.5,57914.0,5529.0,In service,ABQ,United States
+SRV-PNL-2128,Flight Information Display (FIDS) Wall panel meter (7 devices),Terminal Control,Terminal A - Mechanical Room,Various,1997,65690,8,150294,5,1113,69.2,21396.0,2081.0,In service,SRV,United States
+DSM-PNL-846,Apron Control / Operations Workstation panel meter (5 devices),Terminal Control,Terminal B - Terminal Roof/Plant,Various,1999,81960,7,176754,5,1139,88.9,31709.0,2952.0,In service,DSM,United States
+ONT-PNL-1360,Apron Control / Operations Workstation panel meter (5 devices),Terminal Control,Terminal A - Concourse,Various,2002,114630,7,226232,5,1095,87.6,33368.0,3083.0,In service,ONT,United States
+SJC-PNL-1674,Apron Control / Operations Workstation panel meter (5 devices),Terminal Control,Terminal B - Gate Area,Various,2011,103070,7,155903,5,990,88.7,35121.0,3190.0,In service,SJC,United States
+CLT-PNL-187,Apron Control / Operations Workstation panel meter (12 devices),Terminal Control,Terminal C - Gate Area,Various,2000,199690,7,418107,5,1244,86.0,79529.0,7543.0,In service,CLT,United States

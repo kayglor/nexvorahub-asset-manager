@@ -494,6 +494,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body)}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:50;max-width:90vw}
 .toast.show{opacity:1}
 .endoc-drop{display:block;border:2px dashed var(--line-strong);border-radius:10px;padding:28px;text-align:center;background:var(--sunk);cursor:pointer}
+.af-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0}.af-bar .af-n{opacity:.7}
 .endoc-drop.over{border-color:var(--accent);background:var(--accent-soft)}
 .endoc-drop input{display:block;margin:10px auto 0}
 @media print{
@@ -529,9 +530,10 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body)}
 <script>
 /* ---------- state and small services the engine expects ---------- */
 const AM_STORE = 'nvx-asset-manager-v1';
-let S = { project: { name: 'Asset review', ref: 'asset-review' }, adocs: [], adata: null, adir: null, afc: null, assetCfg: {}, energy: { currency: '' }, lib: '', libFile: '' };
+let S = { project: { name: 'Asset review', ref: 'asset-review' }, adocs: [], afolders: [], afolder: '*', adata: null, adir: null, afc: null, assetCfg: {}, energy: { currency: '' }, lib: '', libFile: '' };
 try { const o = JSON.parse(localStorage.getItem(AM_STORE) || 'null'); if (o && typeof o === 'object') Object.keys(S).forEach(k => { if (o[k] !== undefined) S[k] = o[k]; }); } catch (e) { /* start empty */ }
 if (!Array.isArray(S.adocs)) S.adocs = [];
+if (!Array.isArray(S.afolders)) S.afolders = [];
 const ROLE = { id: 'asset' }, canEdit = () => true, roleOf = () => ['asset', 'Asset manager'], calcAssets = () => ({ rows: [] });
 let amSaveT = null, amWarned = false;
 function persist() { clearTimeout(amSaveT); amSaveT = setTimeout(() => { try { localStorage.setItem(AM_STORE, JSON.stringify(S)); amWarned = false; } catch (e) { if (!amWarned) { amWarned = true; toast('This browser did not allow saving between visits (storage blocked or full). The analysis still works; download the reports to keep them.'); } } }, 400); }
@@ -1293,8 +1295,9 @@ async function aaPptx(C) {
   { const s = mk(); frame(s, 'How this was calculated', `${C.so.file}`); s.sh.push(pxText(s.nid(), 0.5, 1.5, 12.3, 5.4, bl(C.notes.map(n => pxCut(n, 260)), 12))); slides.push(s); }
   return pxPackage(slides, media);
 }
-async function aaIngest(f) {
-  const x = endocExt(f.name), d = { id: uid(), name: f.name, size: f.size, cat: aaGuess(f.name), added: new Date().toISOString().slice(0, 10), kind: 'ref', st: '', tags: [] };
+async function aaIngest(f, fid = '') {
+  const old = S.adocs.findIndex(q => q.name === f.name && q.size === f.size && aaFid(q) === fid); if (old >= 0) { delete AA_FILES[S.adocs[old].id]; S.adocs.splice(old, 1); } // re-adding a file replaces its entry instead of listing it twice
+  const x = endocExt(f.name), d = { id: uid(), fid, name: f.name, size: f.size, cat: aaGuess(f.name), added: new Date().toISOString().slice(0, 10), kind: 'ref', st: '', tags: [] };
   AA_FILES[d.id] = f; S.adocs.push(d);
   try {
     if (f.size > 40e6) throw new Error('file is too large (over 40 MB)');
@@ -1377,15 +1380,32 @@ function aaStore(r, file) { // rows of a big register stay in memory (not in the
   Object.defineProperty(D, 'rows', { value: r.rows, enumerable: !D.big, writable: true, configurable: true }); return D;
 }
 const aaTagsOf = t => AA_TAGS.filter(([, re]) => re.test(t)).map(x => x[0]);
+let AA_ET = null; // yearly energy totals of the simulated airport example, fetched once from data/
+function aaEnergyBlock() {
+  if (AA_ET === null) { AA_ET = 'loading'; fetch('data/airport-energy-yearly-totals.csv').then(r => r.ok ? r.text() : Promise.reject()).then(t => { AA_ET = t.trim().split('\n').slice(1).map(l => l.split(',').map(Number)); render(); }).catch(() => { AA_ET = 'err'; render(); }); }
+  const rows = Array.isArray(AA_ET) ? AA_ET : null; // columns: year, meters, kWh, generator kWh, diesel gal, spot, delivered, diesel $, grid $, total $
+  let tbl = rows ? `<div class="tbl-wrap"><table><thead><tr><th>Year</th><th>Meters</th><th>Energy (MWh)</th><th>Served by generators</th><th>Diesel (gallons)</th><th>Diesel USD per gallon</th><th>Diesel cost USD</th><th>Grid cost USD</th><th>Total USD</th></tr></thead><tbody>${rows.map(r => `<tr><td>${r[0]}</td><td class="n">${f0(r[1])}</td><td class="n">${f0(r[2] / 1e3)}</td><td class="n">${(100 * r[3] / r[2]).toFixed(1)}%</td><td class="n">${f0(r[4])}</td><td class="n">${r[6].toFixed(2)}</td><td class="n">${f0(r[7])}</td><td class="n">${f0(r[8])}</td><td class="n">${f0(r[9])}</td></tr>`).join('')}</tbody></table></div>` : AA_ET === 'err' ? '<p class="note">The yearly totals could not be loaded.</p>' : '<p class="note">Loading yearly totals…</p>';
+  let chart = '';
+  if (rows) { const W = 640, H = 200, L = 52, B = 24, mx = Math.max(...rows.map(r => r[9])), bw = (W - L) / rows.length;
+    chart = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Yearly energy cost: grid supply and diesel generation, 2005 to 2025" style="width:100%;max-width:${W}px;height:auto"><title>Yearly energy cost (USD): grid and diesel</title>` +
+      rows.map((r, i) => { const hg = (H - B - 8) * r[8] / mx, hd = (H - B - 8) * r[7] / mx, x = L + i * bw + 2; return `<rect x="${x.toFixed(1)}" y="${(H - B - hg).toFixed(1)}" width="${(bw - 4).toFixed(1)}" height="${hg.toFixed(1)}" fill="#4f8fcf"/><rect x="${x.toFixed(1)}" y="${(H - B - hg - hd).toFixed(1)}" width="${(bw - 4).toFixed(1)}" height="${hd.toFixed(1)}" fill="#e08a1e"/>${i % 4 === 0 ? `<text x="${(x + bw / 2 - 2).toFixed(1)}" y="${H - 8}" font-size="10" text-anchor="middle">${r[0]}</text>` : ''}`; }).join('') +
+      `<text x="4" y="12" font-size="10">USD ${f1(mx / 1e6)} m</text><text x="${W - 4}" y="12" font-size="10" text-anchor="end"><tspan fill="#4f8fcf">■ grid</tspan> <tspan fill="#e08a1e">■ diesel</tspan></text></svg>`; }
+  return `<div class="callout"><h4>Example: airport energy with generator diesel (simulated)</h4><p>156 airport meters, 2005–2025: hourly kW, kVA, kvar, power factor, three line voltages and currents, peak and off-peak use, grid cost at USD 0.075 per kWh, and the standby generators carrying the load for 10–15% of the hours when the public supply is down. Diesel is priced from the New York Harbor No. 2 diesel spot price (US EIA, an international benchmark) plus 8% and USD 0.65 a gallon for delivery. Simulated data, not metered readings.</p>
+  <div class="row"><button class="btn" data-act="aa-energy"${canEdit('assets') ? '' : ' disabled'}>Load the airport energy register</button><a class="btn ghost" href="data/airport-energy-annual.csv" download>Download yearly data by asset (CSV)</a><a class="btn ghost" href="data/airport-energy-yearly-totals.csv" download>Download yearly totals (CSV)</a></div>${chart}${tbl}</div>`;
+}
+const AA_MAXUP = 10, aaFolders = () => [{ id: '', name: 'General' }, ...(S.afolders || [])], aaFid = d => (S.afolders || []).some(f => f.id === d.fid) ? d.fid : '';
+const aaTarget = () => (S.afolders || []).some(f => f.id === S.afolder) ? S.afolder : '';
 async function aaFiles(list) {
   if (!canEdit('assets')) { toast('View only for your role – change role on the Welcome page'); return; }
-  const files = [...list].filter(Boolean); if (!files.length) return; toast(`Reading ${files.length} document${files.length === 1 ? '' : 's'}…`);
-  const res = []; for (const f of files) res.push(await aaIngest(f)); persist(); render();
+  let files = [...list].filter(Boolean); if (!files.length) return; const over = files.length - AA_MAXUP; if (over > 0) { files = files.slice(0, AA_MAXUP); toast(`Up to ${AA_MAXUP} files at a time: the first ${AA_MAXUP} are being added, ${over} left out. Add the rest in another batch.`); } else toast(`Reading ${files.length} document${files.length === 1 ? '' : 's'}…`);
+  const fid = aaTarget(), res = []; for (const f of files) res.push(await aaIngest(f, fid)); persist(); render();
   const regs = res.filter(d => d.kind === 'register').length; toast(`${files.length} document${files.length === 1 ? '' : 's'} added${regs ? ` · ${regs} register${regs === 1 ? '' : 's'} analysed` : ''}`);
 }
 function aaPanel() {
   const docs = S.adocs || [], ro = !canEdit('assets'), D = S.adata, tags = {}; docs.forEach(d => (d.tags || []).forEach(t => { tags[t] = (tags[t] || 0) + 1; }));
-  const reg = docs.length ? `<div class="tbl-wrap"><table><thead><tr><th>Document</th><th>Category</th><th>Size</th><th>Added</th><th>What was read</th><th></th></tr></thead><tbody>${docs.map((d, i) => `<tr><td>${esc(d.name)}${AA_FILES[d.id] ? '' : ' <span class="note">(re-add the file to read it again)</span>'}</td><td><select data-arr="adocs" data-i="${i}" data-k="cat" aria-label="Category of ${esc(d.name)}"${ro ? ' disabled' : ''}>${opt(AA_CATS, d.cat)}</select></td><td class="n">${d.size >= 1e6 ? (d.size / 1e6).toFixed(1) + ' MB' : Math.max(1, Math.round(d.size / 1e3)) + ' kB'}</td><td>${esc(d.added)}</td><td>${pill(d.kind === 'register' || d.kind === 'directory' || d.kind === 'forecast' ? 'ok' : 'na', d.kind === 'register' ? 'Register' : d.kind === 'directory' ? 'Sites' : d.kind === 'forecast' ? 'Forecast' : 'Filed')} ${esc(d.st || '')}${(d.tags || []).length ? `<div class="note">Mentions: ${esc(d.tags.join(', '))}</div>` : ''}</td><td>${ro ? '' : `<button class="btn small ghost" data-act="aa-del" data-i="${i}" aria-label="Remove ${esc(d.name)}">Remove</button>`}</td></tr>`).join('')}</tbody></table></div>` : '<p class="note">No documents yet. Add some above – nothing is needed in advance.</p>';
+  const FL = aaFolders(), vis = docs.map((d, i) => [d, i]).filter(([d]) => S.afolder === '*' || aaFid(d) === aaTarget()), cnt = id => docs.filter(d => aaFid(d) === id).length, cur = FL.find(f => f.id === aaTarget());
+  const reg = vis.length ? `<div class="tbl-wrap"><table><thead><tr><th>Document</th><th>Folder</th><th>Category</th><th>Size</th><th>Added</th><th>What was read</th><th></th></tr></thead><tbody>${vis.map(([d, i]) => `<tr><td>${esc(d.name)}${AA_FILES[d.id] ? '' : ' <span class="note">(re-add the file to read it again)</span>'}</td><td><select data-p="adocs.${i}.fid" aria-label="Folder of ${esc(d.name)}"${ro ? ' disabled' : ''}>${opt(FL.map(f => ({ v: f.id, t: f.name })), aaFid(d))}</select></td><td><select data-p="adocs.${i}.cat" aria-label="Category of ${esc(d.name)}"${ro ? ' disabled' : ''}>${opt(AA_CATS, d.cat)}</select></td><td class="n">${d.size >= 1e6 ? (d.size / 1e6).toFixed(1) + ' MB' : Math.max(1, Math.round(d.size / 1e3)) + ' kB'}</td><td>${esc(d.added)}</td><td>${pill(d.kind === 'register' || d.kind === 'directory' || d.kind === 'forecast' ? 'ok' : 'na', d.kind === 'register' ? 'Register' : d.kind === 'directory' ? 'Sites' : d.kind === 'forecast' ? 'Forecast' : 'Filed')} ${esc(d.st || '')}${(d.tags || []).length ? `<div class="note">Mentions: ${esc(d.tags.join(', '))}</div>` : ''}</td><td>${ro ? '' : `<button class="btn small ghost" data-act="aa-del" data-i="${i}" aria-label="Remove ${esc(d.name)}">Remove</button>`}</td></tr>`).join('')}</tbody></table></div>` : docs.length ? '<p class="note">No documents in this folder yet. Add some above, or move them here from another folder.</p>' : '<p class="note">No documents yet. Add some above – nothing is needed in advance.</p>';
+  const bar = `<div class="af-bar" role="group" aria-label="Folders"><button class="btn small${S.afolder === '*' ? '' : ' ghost'}" data-act="af-sel" data-f="*" aria-pressed="${S.afolder === '*'}">All <span class="af-n">(${docs.length})</span></button>${FL.map(f => `<button class="btn small${S.afolder !== '*' && f.id === aaTarget() ? '' : ' ghost'}" data-act="af-sel" data-f="${esc(f.id)}" aria-pressed="${S.afolder !== '*' && f.id === aaTarget()}">${esc(f.name)} <span class="af-n">(${cnt(f.id)})</span></button>`).join('')}<button class="btn small ghost" data-act="af-new"${ro ? ' disabled' : ''}>+ New folder</button>${S.afolder !== '*' && cur && cur.id ? `<button class="btn small ghost" data-act="af-rename"${ro ? ' disabled' : ''}>Rename</button><button class="btn small ghost" data-act="af-del"${ro ? ' disabled' : ''}>Delete folder</button>` : ''}</div>`;
   const tg = Object.keys(tags).length ? `<p class="note"><b>Themes your documents already point to:</b> ${Object.keys(tags).sort((a, b) => tags[b] - tags[a]).map(t => `${esc(t)} (${tags[t]})`).join(' · ')}</p>` : '';
   const src = D && !D.rows ? `<p class="note">${esc(D.file)} was too big to keep in this browser between visits. Add the file again to analyse it. <button class="btn small ghost" data-act="aa-clear"${ro ? ' disabled' : ''}>Forget it</button></p>` : D ? `<p class="note">Analysing <b>${esc(D.file)}</b>: ${f0(D.rows.length)} assets${D.big ? ' (kept in memory only – add the file again after a refresh)' : ''}; columns matched: ${esc(D.cols.join(', '))}${(D.xcols || []).length ? `; performance columns: ${esc(D.xcols.join(', '))}` : ''}.${D.missing.length ? ` Not in the file: ${esc(D.missing.join(', '))}.` : ''} <button class="btn small ghost" data-act="aa-clear"${ro ? ' disabled' : ''}>Clear this register</button></p>` : '<p class="note">With no register uploaded, the analysis uses the Assets &amp; maintenance register below (if it has assets).</p>';
   const lock = ro ? `<p class="callout ro-note" role="note"><b>Uploading is switched off${ROLE.id === 'guest' ? ' because you are not registered' : ' for your role (' + esc(roleOf()[1]) + ')'}.</b> <a href="#register">${ROLE.id === 'guest' ? 'Register' : 'Change your registration'}</a> as Asset manager, Facilities engineer or Project lead to upload and analyse a register. The Excel template below works for everyone.</p>` : '';
@@ -1393,7 +1413,9 @@ function aaPanel() {
   const fsrc = S.afc && S.afc.rows ? `<p class="note">Renewal forecast <b>${esc(S.afc.file)}</b>: ${f0(S.afc.rows.length)} lines. <button class="btn small ghost" data-act="aa-clearfc"${ro ? ' disabled' : ''}>Remove the forecast</button></p>` : '';
   return `<div class="endoc aa-np"><h3>Asset documents</h3>${lock}
   <div class="callout"><b>Add what you have.</b> Drop any document: an asset register (Excel, CSV or JSON – columns are matched by their headings: tag, description, category, location, manufacturer, install year, cost, useful life, net book value, replacement cost, condition, criticality, maintenance cost, failures; and, if you have them, availability, downtime, utilisation, response time, planned-maintenance share, backlog, energy and water use, emissions, efficiency, monitoring, compliance, consequence of failure, occupancy and satisfaction), valuation or condition reports, maintenance contracts, depreciation policies and O&amp;M manuals (PDF, Word, PowerPoint or text), and network or single-line diagrams. Registers are analysed straight away; reports and contracts are read for asset themes; pictures, drawings and anything else are filed in the register. Files are read in your browser and are not uploaded.</div>
-  <label class="endoc-drop" id="aaDrop" tabindex="0"><b>Drag files here</b> or choose files<input type="file" id="aaIn" multiple${ro ? ' disabled' : ''}></label>
+  ${bar}
+  <label class="endoc-drop" id="aaDrop" tabindex="0"><b>Drag files here</b> or choose files (up to ${AA_MAXUP} at a time) – they go into <b>${esc(cur ? cur.name : 'General')}</b><input type="file" id="aaIn" multiple${ro ? ' disabled' : ''}></label>
+  ${aaEnergyBlock()}
   <div class="row"><button class="btn" data-act="aa-example"${ro ? ' disabled' : ''}>Load example register</button><button class="btn ghost" data-act="aa-template">Download an Excel template</button></div>
   ${src}${dsrc}${fsrc}${reg}${tg}</div>`;
 }
@@ -1805,6 +1827,21 @@ function aaAct0(act, b) {
     if (act === 'dl-aa-xlsx') { try { save(base + '.xlsx', aaXlsx(C), 'Excel workbook'); } catch (e) { toast('Excel: ' + (e && e.message ? e.message : 'could not be built')); } return true; }
     if (act === 'dl-aa-pptx') { toast('Building the PowerPoint…'); aaPptx(C).then(d => save(base + '.pptx', d, 'PowerPoint presentation')).catch(e => toast('PowerPoint: ' + (e && e.message ? e.message : 'could not be built'))); return true; }
     return true;
+  }
+  if (act === 'aa-energy') { if (!canEdit('assets')) return true; toast('Loading the airport energy register…'); fetch('data/airport-energy-register.csv').then(r => r.ok ? r.text() : Promise.reject()).then(t => aaFiles([new File([t], 'airport-energy-register.csv', { type: 'text/csv' })])).catch(() => toast('The airport energy register could not be loaded')); return true; }
+  if (act === 'af-sel') { S.afolder = b.dataset.f === '*' || aaFolders().some(f => f.id === b.dataset.f) ? b.dataset.f : '*'; persist(); render(); return true; }
+  if (act === 'af-new' || act === 'af-rename') {
+    if (!canEdit('assets')) return true;
+    const ren = act === 'af-rename' ? S.afolders.find(f => f.id === aaTarget()) : null; if (act === 'af-rename' && !ren) return true;
+    const nm = (prompt(ren ? 'New name for this folder' : 'Name for the new folder (for example an airport, site or year)', ren ? ren.name : '') || '').trim().slice(0, 40);
+    if (!nm) return true; if (aaFolders().some(f => f.name.toLowerCase() === nm.toLowerCase() && f !== ren)) { toast('A folder called "' + nm + '" already exists'); return true; }
+    if (ren) ren.name = nm; else { const f = { id: uid(), name: nm }; S.afolders.push(f); S.afolder = f.id; }
+    persist(); render(); toast(ren ? 'Folder renamed' : 'Folder created: ' + nm); return true;
+  }
+  if (act === 'af-del') {
+    const f = S.afolders.find(q => q.id === aaTarget()); if (!f || !canEdit('assets')) return true; const n = S.adocs.filter(d => d.fid === f.id).length;
+    if (!confirm(`Delete the folder "${f.name}"?${n ? ` Its ${n} document${n === 1 ? '' : 's'} will move to General, not be deleted.` : ''}`)) return true;
+    S.adocs.forEach(d => { if (d.fid === f.id) d.fid = ''; }); S.afolders = S.afolders.filter(q => q !== f); S.afolder = '*'; persist(); render(); toast('Folder deleted'); return true;
   }
   if (act === 'aa-template') { const T = [['Asset tag', 'Description', 'Category', 'Location', 'Manufacturer', 'Install year', 'Purchase cost', 'Useful life (years)', 'Net book value', 'Replacement cost', 'Condition (1 best - 5 worst)', 'Criticality', 'Annual maintenance cost', 'Failures (12 months)', 'Availability %', 'Downtime (hours)', 'Utilisation %', 'Planned maintenance %', 'Energy use (kWh a year)', 'Monitored by sensors', 'Statutory compliance', 'Consequence of failure (1-5)', 'Status', 'Site ID', 'Country'], ['A0001', 'Transformer 1', 'Transformer', 'Main block', 'Siemens', 2008, 85000, 30, 40000, '', 3, 'High', 2100, 1, 99.6, 12, 70, 80, 30000, 'Yes', 'Yes', 5, 'In service', 'S001', 'United Kingdom']]; try { save('asset-register-template.xlsx', XLSX.book([{ name: 'Assets', rows: T.map((r, i) => i ? r : r.map(t => ({ v: t, s: 1 }))) }]).bytes, 'Excel template'); } catch (e) { toast('Template: ' + (e && e.message ? e.message : 'could not be built')); } return true; }
   if (!canEdit('assets')) { toast('View only for your role – change role on the Welcome page'); return true; }
@@ -2698,7 +2735,7 @@ async function amSbJson(path, o) { o = Object.assign({}, o || {}); const h = Obj
 function amSbSession(d) { const s = { access_token: d.access_token, refresh_token: d.refresh_token, expires_at: d.expires_at || Math.floor(Date.now() / 1000) + (d.expires_in || 3600), user: d.user }; amSbSet(s); return s; }
 async function amSbToken() { let s = amSbGet(); if (!s) throw new Error('Please log in again.'); if (s.expires_at && s.expires_at * 1000 - Date.now() < 60000) { try { s = amSbSession(await amSbJson('/auth/v1/token?grant_type=refresh_token', { method: 'POST', json: { refresh_token: s.refresh_token } })); } catch (e) { amSbSet(null); render(); throw new Error('Your session ended. Please log in again.'); } } return s.access_token; }
 let amMode = amSbOn() ? 'login' : 'local';
-function amResetWork() { S = Object.assign({}, S, { project: { name: 'Asset review', ref: 'asset-review' }, adocs: [], adata: null, adir: null, afc: null, assetCfg: {}, energy: { currency: '' }, lib: '', libFile: '' }); persist(); }
+function amResetWork() { S = Object.assign({}, S, { project: { name: 'Asset review', ref: 'asset-review' }, adocs: [], afolders: [], afolder: '*', adata: null, adir: null, afc: null, assetCfg: {}, energy: { currency: '' }, lib: '', libFile: '' }); persist(); }
 async function amCloudOut() { const s = amSbGet(); if (s) { try { await amSbJson('/auth/v1/logout', { method: 'POST', token: s.access_token }); } catch (e) { /* the session is dropped here either way */ } } amSbSet(null); amResetWork(); amHad = false; TAB = 'data'; amMode = 'login'; render(); toast('Logged out. Your saved analyses stay in your account.'); window.scrollTo(0, 0); }
 (async function amSbHash() { // links in confirmation and reset emails return here with the session in the address fragment
   const raw = typeof location === 'undefined' ? '' : location.hash.replace(/^#/, ''); if (!amSbOn() || !/(^|&)(access_token|error)=/.test(raw)) return; const q = new URLSearchParams(raw); history.replaceState(null, '', location.pathname + location.search);
@@ -2801,7 +2838,7 @@ async function amLibImport() {
   toast(`Copied ${n} saved ${n === 1 ? 'analysis' : 'analyses'} into your account. The copies on this device are kept.`); amLibPaint();
 }
 const amCopyD = d => d ? Object.assign({}, d, { rows: d.rows }) : d;
-function amSnap() { return { project: Object.assign({}, S.project), assetCfg: S.assetCfg, energy: S.energy, adocs: S.adocs, adata: amCopyD(S.adata), adir: amCopyD(S.adir), afc: amCopyD(S.afc) }; }
+function amSnap() { return { project: Object.assign({}, S.project), assetCfg: S.assetCfg, energy: S.energy, adocs: S.adocs, afolders: S.afolders, adata: amCopyD(S.adata), adir: amCopyD(S.adir), afc: amCopyD(S.afc) }; }
 const amLibCur = () => S.lib && S.adata && S.libFile === S.adata.file ? S.lib : '';
 async function amLibSave(name) {
   if (!S.adata || !S.adata.rows || !amOwner()) throw new Error('Load a register first.');
@@ -2815,7 +2852,7 @@ async function amLibKeep(name, blob) {
 async function amLibOpen(id) {
   const st = await amLibA().state(id), it = (await amLibA().list()).items.find(x => x.id === id); if (!st || !it) { toast('That saved analysis was not found.'); return; }
   const rs = d => { if (!d) return d; const o = Object.assign({}, d), rows = o.rows; delete o.rows; Object.defineProperty(o, 'rows', { value: rows, enumerable: !o.big, writable: true, configurable: true }); return o; };
-  S.project = Object.assign({}, st.project); S.assetCfg = st.assetCfg || {}; S.energy = st.energy || { currency: '' }; S.adocs = st.adocs || []; S.adata = rs(st.adata); S.adir = rs(st.adir); S.afc = rs(st.afc); S.lib = id; S.libFile = it.file; persist(); amHad = false; TAB = 'story'; render(); window.scrollTo(0, 0); toast('Opened: ' + it.name);
+  S.project = Object.assign({}, st.project); S.assetCfg = st.assetCfg || {}; S.energy = st.energy || { currency: '' }; S.adocs = st.adocs || []; S.afolders = st.afolders || []; S.afolder = '*'; S.adata = rs(st.adata); S.adir = rs(st.adir); S.afc = rs(st.afc); S.lib = id; S.libFile = it.file; persist(); amHad = false; TAB = 'story'; render(); window.scrollTo(0, 0); toast('Opened: ' + it.name);
 }
 const amLibMap = {};
 async function amLibPaint() {
