@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; media-src 'none'; script-src 'sha256-oXA5W3OPuxoqee4BixC+PbcuRQD/IYGajYRc0mt+Klw=' 'sha256-68TBggQtiMDmDdysuD/leNOVtPl90vHtQuJnUev5tXM=' 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' blob: data: https://mookehfmbvifgteypulc.supabase.co; base-uri 'none'; object-src 'none'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; media-src 'none'; script-src 'sha256-zoKjwiHWg1EjLfep4B6h+KuyWewLTT3i/uqhrLZ8Vpg=' 'sha256-68TBggQtiMDmDdysuD/leNOVtPl90vHtQuJnUev5tXM=' 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' blob: data: https://mookehfmbvifgteypulc.supabase.co; base-uri 'none'; object-src 'none'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Asset Valuation and Management Tool – NexvoraHub Asset Manager</title>
@@ -532,6 +532,8 @@ const AM_STORE = 'nvx-asset-manager-v1';
 let S = { project: { name: 'Asset review', ref: 'asset-review' }, adocs: [], adata: null, adir: null, afc: null, assetCfg: {}, energy: { currency: '' }, lib: '', libFile: '' };
 try { const o = JSON.parse(localStorage.getItem(AM_STORE) || 'null'); if (o && typeof o === 'object') Object.keys(S).forEach(k => { if (o[k] !== undefined) S[k] = o[k]; }); } catch (e) { /* start empty */ }
 if (!Array.isArray(S.adocs)) S.adocs = [];
+/* Saved state is untrusted (edited storage or an imported library entry): currency labels are printed in many templates, so keep only a short code. */
+const amCleanCur = () => [S.adata, S.adir, S.afc, S.energy].forEach(o => { if (!o || typeof o !== 'object') return; ['cur', 'currency'].forEach(k => { if (o[k] != null && !/^[A-Za-z$£€]{0,6}$/.test(String(o[k]))) o[k] = ''; }); }); amCleanCur();
 const ROLE = { id: 'asset' }, canEdit = () => true, roleOf = () => ['asset', 'Asset manager'], calcAssets = () => ({ rows: [] });
 let amSaveT = null, amWarned = false;
 function persist() { clearTimeout(amSaveT); amSaveT = setTimeout(() => { try { localStorage.setItem(AM_STORE, JSON.stringify(S)); amWarned = false; } catch (e) { if (!amWarned) { amWarned = true; toast('This browser did not allow saving between visits (storage blocked or full). The analysis still works; download the reports to keep them.'); } } }, 400); }
@@ -1875,7 +1877,7 @@ function cmpFill(which) {
 function cmpChart(R) {
   const ok = R.sets.filter(s => s.best); if (!ok.length) return '';
   const ids = [['keep', 'Keep'], ['repair', 'Repair'], ['replace', 'Replace now']], cur = esc(((aaCalc() || {}).cur) || '');
-  return mtrChart({ w: 760, h: 340, fs: 12, title: 'Equivalent annual cost per unit by option', labels: ids.map(x => x[1]), yT: 'Per unit a year' + (cur ? ' (' + (aaCalc().cur) + ')' : ''), bars: R.sets.filter(s => s.best).map(s => ({ n: s.P.name || 'Set ' + s.k.toUpperCase(), c: s.k === 'a' ? '#4f8fcf' : '#e08a1e', v: ids.map(([id]) => { const o = s.opts.find(x => x.id === id); return o ? Math.round(o.eacU * 100) / 100 : null; }) })) });
+  return mtrChart({ w: 760, h: 340, fs: 12, title: 'Equivalent annual cost per unit by option', labels: ids.map(x => x[1]), yT: 'Per unit a year' + (cur ? ' (' + cur + ')' : ''), bars: R.sets.filter(s => s.best).map(s => ({ n: s.P.name || 'Set ' + s.k.toUpperCase(), c: s.k === 'a' ? '#4f8fcf' : '#e08a1e', v: ids.map(([id]) => { const o = s.opts.find(x => x.id === id); return o ? Math.round(o.eacU * 100) / 100 : null; }) })) });
 }
 function cmpHtml(C) {
   S.cmp = S.cmp || {}; const R = cmpEval(S), c = S.cmp, cur = esc((C && C.cur) || ''), fm = v => v == null ? '–' : f0(v), nm = s => esc(s.P.name || 'Set ' + s.k.toUpperCase());
@@ -1884,7 +1886,7 @@ function cmpHtml(C) {
   const col = k => { const s = c[k] = c[k] || {}, dim = s.dim === 'loc' ? 'loc' : 'cat', vals = valsFor(dim);
     return `<div class="am-sheet" style="padding:14px 16px"><h4 style="margin:0 0 8px">Set ${k.toUpperCase()}</h4><div class="grid">${fld('Name', inp(`cmp.${k}.name`, s.name || '', 'text'))}
     ${ok ? `<div class="aa-np" style="grid-column:1/-1;border:1px dashed var(--line-strong);border-radius:8px;padding:8px 10px"><span class="note">Take the starting figures from the loaded register (editable afterwards)</span><div class="grid">${fld('Group by', sel(`cmp.${k}.dim`, dimOpts, dim))}${fld('Value', sel(`cmp.${k}.val`, [{ v: '', t: '– choose –' }].concat(vals.map(v => ({ v, t: v }))), s.val || ''))}</div><button class="btn" data-act="cmpfill:${k}">Fill Set ${k.toUpperCase()} from the register</button></div>` : ''}
-    ${CMP_F.map(([f, l, h]) => fld(l.replace('each', 'each' + (cur ? ' (' + (C.cur) + ')' : '')), inp(`cmp.${k}.${f}`, s[f] ?? '', 'number', 'step="any" min="0"'), h)).join('')}</div></div>`; };
+    ${CMP_F.map(([f, l, h]) => fld(l.replace('each', 'each' + (cur ? ' (' + cur + ')' : '')), inp(`cmp.${k}.${f}`, s[f] ?? '', 'number', 'step="any" min="0"'), h)).join('')}</div></div>`; };
   const setup = `<div class="am-sheet" style="padding:14px 16px;margin-bottom:12px"><div class="grid">${fld('Horizon (years)', inp('cmp.H', c.H ?? 15, 'number', 'min="3" max="40" step="1"'), 'How long the comparison looks ahead')}${fld('Discount rate (% a year)', inp('cmp.rate', c.rate ?? '', 'number', 'min="0" step="any"'), 'Blank: no discounting (costs added at face value)')}</div></div>`;
   let res = '';
   const done = R.sets.filter(s => s.best), pend = R.sets.filter(s => !s.best);
@@ -2703,7 +2705,7 @@ async function amCloudOut() { const s = amSbGet(); if (s) { try { await amSbJson
 (async function amSbHash() { // links in confirmation and reset emails return here with the session in the address fragment
   const raw = typeof location === 'undefined' ? '' : location.hash.replace(/^#/, ''); if (!amSbOn() || !/(^|&)(access_token|error)=/.test(raw)) return; const q = new URLSearchParams(raw); history.replaceState(null, '', location.pathname + location.search);
   if (q.get('error_description')) { amMode = 'login'; toast(q.get('error_description').replace(/\+/g, ' ')); return; }
-  try { const tok = q.get('access_token'), u = await amSbJson('/auth/v1/user', { token: tok }); amSbSession({ access_token: tok, refresh_token: q.get('refresh_token'), expires_at: +q.get('expires_at') || 0, user: u }); amHad = false; if (q.get('type') === 'recovery') amMode = 'reset'; render(); toast(q.get('type') === 'recovery' ? 'Choose a new password.' : 'Email confirmed. You are logged in.'); } catch (e) { toast('That link did not work: ' + e.message); }
+  try { const tok = q.get('access_token'), u = await amSbJson('/auth/v1/user', { token: tok }); /* a crafted link could carry someone else's valid token (login CSRF), so show whose account this is and let the person refuse */ if (!window.confirm('This link signs you in as ' + String(u.email || 'an account') + '. Continue only if that is your email address.')) { toast('Sign-in link ignored.'); return; } amSbSession({ access_token: tok, refresh_token: q.get('refresh_token'), expires_at: +q.get('expires_at') || 0, user: u }); amHad = false; if (q.get('type') === 'recovery') amMode = 'reset'; render(); toast(q.get('type') === 'recovery' ? 'Choose a new password.' : 'Email confirmed. You are logged in.'); } catch (e) { toast('That link did not work: ' + e.message); }
 })();
 const AM_PROF = 'nvx-am-profile';
 function amRaw() { if (amSbOn()) { const s = amSbGet(); if (s) { const m = s.user.user_metadata || {}; return { name: m.name || s.user.email, email: s.user.email, org: m.org || '', tel: m.tel || '', whatsapp: m.whatsapp || '', cloud: true }; } } try { const p = JSON.parse(localStorage.getItem(AM_PROF) || 'null'); return p && p.name && p.email ? p : null; } catch (e) { return null; } }
@@ -2815,7 +2817,7 @@ async function amLibKeep(name, blob) {
 async function amLibOpen(id) {
   const st = await amLibA().state(id), it = (await amLibA().list()).items.find(x => x.id === id); if (!st || !it) { toast('That saved analysis was not found.'); return; }
   const rs = d => { if (!d) return d; const o = Object.assign({}, d), rows = o.rows; delete o.rows; Object.defineProperty(o, 'rows', { value: rows, enumerable: !o.big, writable: true, configurable: true }); return o; };
-  S.project = Object.assign({}, st.project); S.assetCfg = st.assetCfg || {}; S.energy = st.energy || { currency: '' }; S.adocs = st.adocs || []; S.adata = rs(st.adata); S.adir = rs(st.adir); S.afc = rs(st.afc); S.lib = id; S.libFile = it.file; persist(); amHad = false; TAB = 'story'; render(); window.scrollTo(0, 0); toast('Opened: ' + it.name);
+  S.project = Object.assign({}, st.project); S.assetCfg = st.assetCfg || {}; S.energy = st.energy || { currency: '' }; S.adocs = st.adocs || []; S.adata = rs(st.adata); S.adir = rs(st.adir); S.afc = rs(st.afc); amCleanCur(); S.lib = id; S.libFile = it.file; persist(); amHad = false; TAB = 'story'; render(); window.scrollTo(0, 0); toast('Opened: ' + it.name);
 }
 const amLibMap = {};
 async function amLibPaint() {
