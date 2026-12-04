@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vpKtKABBTPRVWyDaZZXZLBp1woSnOD6bfVlT9GUir9E=' 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' blob: data: https://mookehfmbvifgteypulc.supabase.co; base-uri 'none'; object-src 'none'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; media-src 'none'; script-src 'sha256-EoeVXAF4L6YkGkiX5bH/zUe+oA9F0g8jSby1C3/qb7g=' 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' blob: data: https://mookehfmbvifgteypulc.supabase.co; base-uri 'none'; object-src 'none'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Asset Valuation and Management Tool – NexvoraHub Asset Manager</title>
@@ -519,6 +519,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body)}
 <p>Upload an asset register (Excel, CSV, JSON or text) or a report, and the Asset Manager values the assets, depreciates them, forecasts renewals, scores risk and performance, screens global and local standards, and writes management advice. Results come as tables, charts, a PowerPoint deck, an Excel workbook and a PDF. A comparison tool puts two sets of assets side by side and shows whether to keep, repair or replace.</p>
 <ul><li>Asset valuation: cost, depreciation, net book value, depreciated replacement cost</li><li>Renewal forecast, replacement programme, budget and energy against age</li><li>Risk matrix, condition, criticality and ISO 55001 self-assessment</li><li>Standards and compliance screening by jurisdiction, with assumptions logged</li><li>Compare two asset sets: keep, repair, replace or buy</li></ul>
 <h2>Questions</h2>
+<p><a href="faq.html"><b>Watch the two-minute introduction video</b> and read more questions and answers</a></p>
 <details><summary>Is my data uploaded?</summary><p>Not by default. Files are read and analysed in your browser and are not sent to a server, and reports are created on your device. Only if you log in to an account and choose to save an analysis to My library are the register data and the files you generate stored, privately, in your account. See the <a href="privacy.html">privacy page</a>.</p></details>
 <details><summary>Is this a certified valuation or legal advice?</summary><p>No. Figures are planning estimates calculated from the data you supply. The standards screen is a checklist to help you decide what applies; it does not state that any law applies. See the <a href="terms.html">terms of use</a>.</p></details>
 <details><summary>Which standards does it use?</summary><p>It follows the structure of ISO 55000 asset management and screens obligations by jurisdiction. Every obligation starts as uncertain until you decide, and a design life only overrides the default when you give a source.</p></details>
@@ -1931,6 +1932,9 @@ async function mp4Draw(ctx, sl, i, n) {
     const pw = im ? 520 : 0; ctx.fillStyle = ACC; ctx.fillRect(0, 0, MP4_W, 12); if (im) mp4Cover(ctx, im, sl.ph, MP4_W - pw, 12, pw, MP4_H - 12);
     ctx.fillStyle = ACC; ctx.font = '600 24px "Barlow Condensed", Arial, sans-serif'; ctx.fillText('BEFORE THE ANALYSIS: THE BACKGROUND', 60, 80);
     const b = mp4Fit(ctx, sl.text, MP4_W - 120 - pw, 520, 32, 20, 400, 1.4); ctx.fillStyle = INK; b.lines.forEach((l, k) => ctx.fillText(l, 60, 140 + k * b.s * 1.4));
+  } else if (sl.kind === 'shot') { // a screenshot of the app, shown with a heading
+    ctx.fillStyle = ACC; ctx.fillRect(0, 0, MP4_W, 12); ctx.font = '600 24px "Barlow Condensed", Arial, sans-serif'; ctx.fillText(String(sl.title).toUpperCase(), 60, 52); ctx.fillStyle = INK; ctx.font = '700 30px Barlow, Arial, sans-serif'; ctx.fillText(sl.head, 60, 92);
+    try { const sh = await createImageBitmap(await (await fetch(sl.src)).blob()), h = 470, w = Math.round(h * sh.width / sh.height), x = Math.round((MP4_W - w) / 2); ctx.strokeStyle = '#d9dfda'; ctx.lineWidth = 2; ctx.strokeRect(x - 2, 108 - 2, w + 4, h + 4); ctx.drawImage(sh, x, 108, w, h); } catch (e) { /* shortcut: no screenshot when opened from a file */ }
   } else if (sl.kind === 'list') {
     ctx.fillStyle = ACC; ctx.fillRect(0, 0, MP4_W, 12); ctx.fillStyle = INK; ctx.font = '700 48px "Barlow Condensed", Arial, sans-serif'; ctx.fillText(sl.title, 60, 90);
     let y = 150; sl.rows.slice(0, 5).forEach(r => { ctx.font = '700 28px Barlow, Arial, sans-serif'; ctx.fillStyle = INK; mp4Wrap(ctx, r.h, MP4_W - 120).slice(0, 1).forEach(l => ctx.fillText(l, 60, y)); ctx.font = '400 22px Barlow, Arial, sans-serif'; ctx.fillStyle = MUT; mp4Wrap(ctx, r.t, MP4_W - 120).slice(0, 2).forEach((l, k) => ctx.fillText(l, 60, y + 28 + k * 26)); y += 80; });
@@ -2045,12 +2049,12 @@ async function mp4Mix(music, vc, durs, gain) { // music under the voice; each sl
 }
 async function amMp4(C, progress, opt) {
   opt = opt || {}; if (typeof VideoEncoder === 'undefined' || typeof VideoFrame === 'undefined') throw new Error('This browser cannot encode video. Use a current Chrome, Edge or Safari.');
-  const slides = mp4Script(mp4Slides(C), C), bc = document.createElement('canvas'), cv = document.createElement('canvas'); bc.width = cv.width = MP4_W; bc.height = cv.height = MP4_H; const bx = bc.getContext('2d'), ctx = cv.getContext('2d');
+  const slides = opt.slides || mp4Script(mp4Slides(C), C), bc = document.createElement('canvas'), cv = document.createElement('canvas'); bc.width = cv.width = MP4_W; bc.height = cv.height = MP4_H; const bx = bc.getContext('2d'), ctx = cv.getContext('2d');
   try { await Promise.all(['400 24px Barlow', '500 28px Barlow', '700 38px Barlow', '600 24px "Barlow Condensed"', '700 48px "Barlow Condensed"'].map(f => document.fonts.load(f))); } catch (e) { /* fall back to system fonts */ }
   let cfg = null; for (const codec of ['avc1.42001f', 'avc1.4d001f', 'avc1.640028']) { const c = { codec, width: MP4_W, height: MP4_H, bitrate: 1500000, framerate: 1, avc: { format: 'avc' } }; try { const r = await VideoEncoder.isConfigSupported(c); if (r.supported) { cfg = c; break; } } catch (e) { /* try the next */ } }
   if (!cfg) throw new Error('This browser has no H.264 video encoder. Use a current Chrome, Edge or Safari.');
   const out = []; let desc = null, err = null; const enc = new VideoEncoder({ output: (ch, meta) => { const d = new Uint8Array(ch.byteLength); ch.copyTo(d); out.push({ data: d, key: ch.type === 'key' }); if (meta && meta.decoderConfig && meta.decoderConfig.description) desc = mp4Desc(meta.decoderConfig.description); }, error: e => { err = e; } });
-  if (opt.embed !== '0') slides.forEach(sl => { sl.say = sl.say.slice(0, sl.kind === 'brief' ? 5 : 2); }); // executive-summary length: on-device speech runs slower than real time
+  if (opt.embed !== '0' && !opt.slides) slides.forEach(sl => { sl.say = sl.say.slice(0, sl.kind === 'brief' ? 5 : 2); }); // executive-summary length: on-device speech runs slower than real time
   let vc = null, noVoice = false; if (opt.embed !== '0') { try { vc = await mp4Speak(slides, opt.voice === 'male' ? 'am_michael' : 'af_heart', progress); } catch (e) { console.error(e); noVoice = true; } }
   enc.configure(cfg); let ts = 0; const durs = slides.map((sl, i) => vc ? Math.max(mp4Dur(sl), Math.ceil(vc[i].len + 1.5)) : mp4Dur(sl)), total = durs.reduce((a, b) => a + b, 0);
   for (let i = 0; i < slides.length; i++) {
@@ -2283,7 +2287,7 @@ function render() {
   else if (TAB === 'reports') h = `<div class="am-sheet"><div class="am-bar aa-np"><button class="btn primary" data-act="dl-aa-pptx">PowerPoint (executive deck)</button><button class="btn" data-act="dl-aa-pdf">PDF report</button><button class="btn" data-act="dl-mp4">MP4 presentation</button><button class="btn" data-act="present">Present with voice</button><button class="btn" data-act="dl-aa-xlsx">Excel workbook</button><span class="note">The PDF opens the print window: choose "Save as PDF". </span></div>${amOpen(aaRepCtl())}${amVideoCtl()}${amReport(C)}</div>`;
   if (amMode === 'reset' && amCloud()) h = amSigninHtml(); else if (!amProfile()) h = amLocked() ? amLoginHtml() : amSigninHtml();
   if (TAB === 'library') setTimeout(amLibPaint, 0);
-  m.innerHTML = h + `<p class="am-foot">NexvoraHub Asset Manager · figures are planning estimates from the data supplied, not a certified valuation</p><nav class="am-links am-np" aria-label="Site"><a href="privacy.html">Privacy</a><a href="terms.html">Legal and terms</a><a href="licence.html">Licence</a><a href="contact.html">Contact us</a><a href="register.html">Register</a><a href="https://www.linkedin.com/in/kayode-akintayo-cfm/" rel="noopener" target="_blank">LinkedIn</a><a href="mailto:info@nexvorahubconnection.com">info@nexvorahubconnection.com</a></nav>`;
+  m.innerHTML = h + `<p class="am-foot">NexvoraHub Asset Manager · figures are planning estimates from the data supplied, not a certified valuation</p><nav class="am-links am-np" aria-label="Site"><a href="faq.html">FAQ and video</a><a href="privacy.html">Privacy</a><a href="terms.html">Legal and terms</a><a href="licence.html">Licence</a><a href="contact.html">Contact us</a><a href="register.html">Register</a><a href="https://www.linkedin.com/search/results/all/?keywords=NexvoraHub" rel="noopener" target="_blank">LinkedIn</a><a href="mailto:info@nexvorahubconnection.com">info@nexvorahubconnection.com</a></nav>`;
   const u = document.getElementById('amUser'); if (u) { const pr = amProfile(); u.innerHTML = pr ? 'Signed in: ' + esc(pr.name) + (pr.cloud ? ' · <a href="#" data-act="cloudout">Log out</a>' : pr.pw ? ' · <a href="#" data-act="logout">Log out</a> · <a href="#" data-act="signout">Forget me</a>' : ' · <a href="#" data-act="signout">Sign out</a>') : amLocked() ? 'Logged out' : 'Not signed in'; }
 }
 /* ---------- events ---------- */
