@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-os07sokK7aNC3kjLgrJ9HPrYiM2KBnx/T6GvzRs6AD8=' 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' blob: data:; base-uri 'none'; object-src 'none'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-mm8Tnh75dNx7UBV08N0GRrTNsLCnKDGVPcrNk408DO0=' 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' blob: data:; base-uri 'none'; object-src 'none'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Asset Valuation and Management Tool – NexvoraHub Asset Manager</title>
@@ -1880,12 +1880,18 @@ function cmpHtml(C) {
 
 /* ---------- MP4 presentation: slides drawn on a canvas, encoded in the browser (WebCodecs, H.264) and muxed into an MP4 file. No server, no library, no audio. ---------- */
 const MP4_W = 1280, MP4_H = 720;
+/* Public-domain / CC0 photos from Wikimedia Commons, stored in photos/ (details in photos/credits.json); [file, author, licence] */
+const AM_PHOTOS = [["p1.jpg", "DOE/National Renewable Energy Laboratory (NREL)", "public domain"], ["p2.jpg", "ENERGY.GOV", "public domain"], ["p3.jpg", "Theodore Christopher", "CC0"], ["p4.jpg", "Rsparks3", "CC0"], ["p5.jpg", "Rsparks3", "CC0"], ["p6.jpg", "Novoklimov", "CC0"], ["p7.jpg", "Derrick Coetzee from Berkeley, CA, USA", "CC0"]], AM_PH_CHAP = [2, 3, 4, 5, 6, 1];
+const amPhCache = {};
+async function mp4Photo(k) { if (k == null || !AM_PHOTOS[k]) return null; if (!(k in amPhCache)) { try { const r = await fetch('photos/' + AM_PHOTOS[k][0]); if (!r.ok) throw new Error('missing'); amPhCache[k] = await createImageBitmap(await r.blob()); } catch (e) { amPhCache[k] = null; /* shortcut: no photos when the page is opened from a file; use the hosted site */ } } return amPhCache[k]; }
+function mp4Cover(ctx, im, k, x, y, w, h) { const sc = Math.max(w / im.width, h / im.height), sw = w / sc, sh = h / sc; ctx.drawImage(im, (im.width - sw) / 2, (im.height - sh) / 2, sw, sh, x, y, w, h); const c = AM_PHOTOS[k]; ctx.font = '400 14px Barlow, Arial, sans-serif'; const t = `Photo: ${c[1].replace(/^DOE\/|^U\.S\. /, '')}, ${c[2]} (Commons)`; ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.fillRect(x, y + h - 24, w, 24); ctx.fillStyle = '#fff'; ctx.fillText(t.length > 64 ? t.slice(0, 63) + '…' : t, x + 8, y + h - 7); }
 function mp4Slides(C) {
   const cur = C.cur ? ' · ' + C.cur : '', d = new Date().toISOString().slice(0, 10), pr = amProfile(), story = aaStory(C), charts = aaChartSet(C, true), A = aaAdvice(C), S0 = [];
   S0.push({ kind: 'title', title: S.project.name || 'Asset review', sub: [`${C.so.file || ''}`, `${f0(C.tot.n)} assets${cur} · valuation year ${C.yr} · ${d}`, pr ? 'Prepared by ' + pr.name + (pr.org ? ', ' + pr.org : '') : ''].filter(Boolean) });
-  story.forEach(c => { const f = c.chart ? charts.find(x => x.id === c.chart) : null; S0.push({ kind: 'chap', title: c.title, head: c.headline, pts: c.points.slice(0, 4), chart: f }); });
+  S0[0].ph = 0; const br = String(S.project.brief || '').trim(); if (br) S0.push({ kind: 'brief', title: 'Background', text: br, ph: 1 });
+  let pk = 0; story.forEach(c => { const f = c.chart ? charts.find(x => x.id === c.chart) : null; S0.push({ kind: 'chap', title: c.title, head: c.headline, pts: c.points.slice(0, 4), chart: f, ph: f ? null : AM_PH_CHAP[pk++ % AM_PH_CHAP.length] }); });
   const items = A.items.slice(0, 6); if (items.length) S0.push({ kind: 'list', title: 'What to do first', rows: items.map(x => ({ h: x.title, t: (x.act || x.why || '') })) });
-  S0.push({ kind: 'end', title: 'Next steps', sub: ['Figures are planning estimates from the data supplied, not a certified valuation.', 'Enquiries: info@nexvorahubconnection.com', 'NexvoraHub Asset Manager'] });
+  S0.push({ kind: 'end', ph: 4, title: 'Next steps', sub: ['Figures are planning estimates from the data supplied, not a certified valuation.', 'Enquiries: info@nexvorahubconnection.com', 'NexvoraHub Asset Manager'] });
   return S0;
 }
 function mp4Wrap(ctx, text, maxW) { const w = String(text || '').split(/\s+/), lines = []; let l = ''; w.forEach(x => { const t = l ? l + ' ' + x : x; if (ctx.measureText(t).width > maxW && l) { lines.push(l); l = x; } else l = t; }); if (l) lines.push(l); return lines; }
@@ -1894,15 +1900,20 @@ async function mp4Img(svg) { return new Promise((res, rej) => { const u = URL.cr
 async function mp4Draw(ctx, sl, i, n) {
   const ACC = '#b8431b', INK = '#1b2220', MUT = '#5b6761'; ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, MP4_W, MP4_H);
   const foot = () => { ctx.fillStyle = MUT; ctx.font = '500 18px Barlow, Arial, sans-serif'; ctx.textAlign = 'left'; ctx.fillText('NexvoraHub Asset Manager', 60, MP4_H - 28); ctx.textAlign = 'right'; ctx.fillText(`${i + 1} / ${n}`, MP4_W - 60, MP4_H - 28); ctx.textAlign = 'left'; };
+  const im = await mp4Photo(sl.ph);
   if (sl.kind === 'title' || sl.kind === 'end') {
-    ctx.fillStyle = ACC; ctx.fillRect(0, 0, MP4_W, 18); ctx.fillStyle = MUT; ctx.font = '600 26px "Barlow Condensed", Arial, sans-serif'; ctx.fillText(sl.kind === 'title' ? 'ASSET ANALYSIS' : 'NEXVORAHUB ASSET MANAGER', 80, 190);
-    const t = mp4Fit(ctx, sl.title, MP4_W - 160, 200, 84, 40, 700, 1.1); ctx.fillStyle = INK; t.lines.forEach((l, k) => ctx.fillText(l, 80, 270 + k * t.s * 1.1));
-    ctx.font = '400 28px Barlow, Arial, sans-serif'; ctx.fillStyle = MUT; let y = 290 + t.lines.length * t.s * 1.1 + 20; sl.sub.forEach(s2 => { mp4Wrap(ctx, s2, MP4_W - 160).forEach(l => { ctx.fillText(l, 80, y); y += 40; }); });
+    const pw = im ? 500 : 0; ctx.fillStyle = ACC; ctx.fillRect(0, 0, MP4_W, 18); if (im) mp4Cover(ctx, im, sl.ph, MP4_W - pw, 18, pw, MP4_H - 18); ctx.fillStyle = MUT; ctx.font = '600 26px "Barlow Condensed", Arial, sans-serif'; ctx.fillText(sl.kind === 'title' ? 'ASSET ANALYSIS' : 'NEXVORAHUB ASSET MANAGER', 80, 190);
+    const t = mp4Fit(ctx, sl.title, MP4_W - 160 - pw, 200, 84, 40, 700, 1.1); ctx.fillStyle = INK; t.lines.forEach((l, k) => ctx.fillText(l, 80, 270 + k * t.s * 1.1));
+    ctx.font = '400 28px Barlow, Arial, sans-serif'; ctx.fillStyle = MUT; let y = 290 + t.lines.length * t.s * 1.1 + 20; sl.sub.forEach(s2 => { mp4Wrap(ctx, s2, MP4_W - 160 - pw).forEach(l => { ctx.fillText(l, 80, y); y += 40; }); });
+  } else if (sl.kind === 'brief') {
+    const pw = im ? 520 : 0; ctx.fillStyle = ACC; ctx.fillRect(0, 0, MP4_W, 12); if (im) mp4Cover(ctx, im, sl.ph, MP4_W - pw, 12, pw, MP4_H - 12);
+    ctx.fillStyle = ACC; ctx.font = '600 24px "Barlow Condensed", Arial, sans-serif'; ctx.fillText('BEFORE THE ANALYSIS: THE BACKGROUND', 60, 80);
+    const b = mp4Fit(ctx, sl.text, MP4_W - 120 - pw, 520, 32, 20, 400, 1.4); ctx.fillStyle = INK; b.lines.forEach((l, k) => ctx.fillText(l, 60, 140 + k * b.s * 1.4));
   } else if (sl.kind === 'list') {
     ctx.fillStyle = ACC; ctx.fillRect(0, 0, MP4_W, 12); ctx.fillStyle = INK; ctx.font = '700 48px "Barlow Condensed", Arial, sans-serif'; ctx.fillText(sl.title, 60, 90);
     let y = 150; sl.rows.slice(0, 5).forEach(r => { ctx.font = '700 28px Barlow, Arial, sans-serif'; ctx.fillStyle = INK; mp4Wrap(ctx, r.h, MP4_W - 120).slice(0, 1).forEach(l => ctx.fillText(l, 60, y)); ctx.font = '400 22px Barlow, Arial, sans-serif'; ctx.fillStyle = MUT; mp4Wrap(ctx, r.t, MP4_W - 120).slice(0, 2).forEach((l, k) => ctx.fillText(l, 60, y + 28 + k * 26)); y += 80; });
   } else {
-    ctx.fillStyle = ACC; ctx.fillRect(0, 0, MP4_W, 12); const hasC = !!sl.chart, tw = hasC ? 520 : MP4_W - 120;
+    ctx.fillStyle = ACC; ctx.fillRect(0, 0, MP4_W, 12); const hasC = !!sl.chart, tw = hasC ? 520 : im ? 560 : MP4_W - 120; if (im) mp4Cover(ctx, im, sl.ph, 680, 100, 540, 400);
     ctx.fillStyle = ACC; ctx.font = '600 24px "Barlow Condensed", Arial, sans-serif'; ctx.fillText(String(sl.title).toUpperCase(), 60, 70);
     const h = mp4Fit(ctx, sl.head, tw, 230, 38, 24, 700, 1.18); ctx.fillStyle = INK; h.lines.forEach((l, k) => ctx.fillText(l, 60, 130 + k * h.s * 1.18));
     let y = 130 + h.lines.length * h.s * 1.18 + 20; ctx.font = '400 24px Barlow, Arial, sans-serif'; ctx.fillStyle = INK;
@@ -1918,6 +1929,7 @@ function mp4Script(slides, C) {
   const OPEN = t => ['Let\'s talk about ' + low(t) + '.', 'Now, ' + low(t) + '.', 'This next part matters: ' + low(t) + '.', 'Next, ' + low(t) + '.', 'Here is what the data says about ' + low(t) + '.'], BRIDGE = ['Here is what sits behind that.', 'And the detail is worth a look.', 'Let me show you why.'], CLOSE = ['That is the picture so far.', 'Keep that in mind as we go on.', 'That sets up the next point.', 'Hold on to that; it shapes what comes next.'];
   slides.forEach((sl, i) => {
     if (sl.kind === 'title') sl.say = ['Hello, and welcome.', 'In the next few minutes I will walk you through what your asset data is telling us: what you own, what it is worth, and what to do about it.', `This review covers ${f0(C.tot.n)} assets, valued in ${C.yr}.`, 'Let\'s get started.'];
+    else if (sl.kind === 'brief') sl.say = ['Before we look at the numbers, a little background.', ...(String(sl.text).match(/[^.!?]+[.!?]+|[^.!?]+$/g) || []).map(x => x.trim()).filter(Boolean).slice(0, 4)];
     else if (sl.kind === 'chap') sl.say = [OPEN(sl.title)[i % 5], dot(sl.head), ...(sl.pts.length ? [BRIDGE[i % 3]] : []), ...sl.pts.slice(0, 2).map(dot), CLOSE[i % 4]];
     else if (sl.kind === 'list') sl.say = ['So what should you do first?', 'These are the actions that matter most, in order.', ...sl.rows.slice(0, 5).map((r, k) => `${['Number one', 'Number two', 'Number three', 'Number four', 'Number five'][k]}: ${dot(r.h)}`), 'Each one has its reason and its first step in the report.'];
     else sl.say = ['That is your analysis.', 'These figures are planning estimates from the data you supplied, not a certified valuation, so use them to start the right conversations and to decide with confidence what to keep, repair or replace.', 'If you would like help, write to us at info@nexvorahubconnection.com.', 'Thank you for your time.'];
@@ -2016,8 +2028,8 @@ async function amMp4(C, progress, opt) {
   let cfg = null; for (const codec of ['avc1.42001f', 'avc1.4d001f', 'avc1.640028']) { const c = { codec, width: MP4_W, height: MP4_H, bitrate: 1500000, framerate: 1, avc: { format: 'avc' } }; try { const r = await VideoEncoder.isConfigSupported(c); if (r.supported) { cfg = c; break; } } catch (e) { /* try the next */ } }
   if (!cfg) throw new Error('This browser has no H.264 video encoder. Use a current Chrome, Edge or Safari.');
   const out = []; let desc = null, err = null; const enc = new VideoEncoder({ output: (ch, meta) => { const d = new Uint8Array(ch.byteLength); ch.copyTo(d); out.push({ data: d, key: ch.type === 'key' }); if (meta && meta.decoderConfig && meta.decoderConfig.description) desc = mp4Desc(meta.decoderConfig.description); }, error: e => { err = e; } });
-  if (opt.embed === '1') slides.forEach(sl => { sl.say = sl.say.slice(0, 2); }); // executive-summary length: on-device speech runs slower than real time
-  let vc = null, noVoice = false; if (opt.embed === '1') { try { vc = await mp4Speak(slides, opt.voice === 'male' ? 'am_michael' : 'af_heart', progress); } catch (e) { console.error(e); noVoice = true; } }
+  if (opt.embed !== '0') slides.forEach(sl => { sl.say = sl.say.slice(0, sl.kind === 'brief' ? 5 : 2); }); // executive-summary length: on-device speech runs slower than real time
+  let vc = null, noVoice = false; if (opt.embed !== '0') { try { vc = await mp4Speak(slides, opt.voice === 'male' ? 'am_michael' : 'af_heart', progress); } catch (e) { console.error(e); noVoice = true; } }
   enc.configure(cfg); let ts = 0; const durs = slides.map((sl, i) => vc ? Math.max(mp4Dur(sl), Math.ceil(vc[i].len + 1.5)) : mp4Dur(sl)), total = durs.reduce((a, b) => a + b, 0);
   for (let i = 0; i < slides.length; i++) {
     if (progress) progress('slide', i + 1, slides.length); await mp4Draw(bx, slides[i], i, slides.length);
@@ -2056,7 +2068,10 @@ async function amDownloadMp4() {
 }
 
 /*MP4*/
-function amVideoCtl() { const o = S.mp4 || {}; return `<details class="mtr-in aa-np"><summary><b>Video presentation</b> – voice and music</summary><div class="grid">${fld('Voice for the live presentation', sel('mp4.voice', [{ v: 'female', t: 'Female voice' }, { v: 'male', t: 'Male voice' }], o.voice === 'male' ? 'male' : 'female'), 'Uses the voices installed on this device')}${fld('Voice inside the MP4', sel('mp4.embed', [{ v: '0', t: 'No: music and captions only' }, { v: '1', t: 'Yes: speak the script in the video' }], o.embed === '1' ? '1' : '0'), 'Open-source Kokoro voice made on your device: about 100 MB the first time, several minutes to make, two spoken lines per slide')}${fld('Background music', sel('mp4.music', [{ v: '1', t: 'On: futuristic, motivational' }, { v: '0', t: 'Off' }], o.music === '0' || o.music === false ? '0' : '1'))}</div><p class="note">The MP4 carries the music and a conversational, persuasive script as captions. Choose <b>Voice inside the MP4</b> to have the chosen male or female voice (open-source Kokoro, made on your device) speak the script over the music in the downloaded file. It needs a current desktop Chrome or Edge and loads about 100 MB the first time, then speaks a two-line summary per slide. Expect a few minutes. <b>Present with voice</b> uses your device's own voices instead. The download also gives a voice script for the Mac tool in tools/README.md. Voices installed on your device are preferred; if only an online voice exists, your browser may send the spoken text to its maker.</p></details>`; }
+const AM_BRIEF_HINT = 'Example: This register covers the data centres we operate across the USA and Europe: the electrical, cooling and standby-power assets that keep customer systems running. It was exported from our asset system and is used here to plan repairs and replacements.';
+function amBriefHtml(rep) { const b = String(S.project.brief || '').trim(); if (!b) return ''; return `<div class="aa-chap"><h4>Background</h4><p>${esc(b).replace(/\n+/g, '</p><p>')}</p>${rep ? '' : '<figure class="mtr-fig"><img src="photos/p1.jpg" alt="A data centre hall with server racks" style="width:100%;max-height:340px;object-fit:cover" loading="lazy"><figcaption>Photo: DOE/National Renewable Energy Laboratory, public domain, Wikimedia Commons</figcaption></figure>'}</div>`; }
+function amBriefBox() { return `<div class="am-sheet" style="margin-bottom:16px"><label><b>Background story</b> <span class="note">(optional, comes before the analysis in the story, report and video)</span><textarea data-p="project.brief" rows="4" maxlength="1500" style="width:100%;margin-top:6px" placeholder="${esc(AM_BRIEF_HINT)}">${esc(S.project.brief || '')}</textarea></label><p class="note" style="margin:6px 0 0">Write what the register is, where it is and why it is being reviewed. Only what you write here is used; nothing is added.</p></div>`; }
+function amVideoCtl() { const o = S.mp4 || {}; return `<details class="mtr-in aa-np"><summary><b>Video presentation</b> – voice and music</summary><div class="grid">${fld('Voice for the live presentation', sel('mp4.voice', [{ v: 'female', t: 'Female voice' }, { v: 'male', t: 'Male voice' }], o.voice === 'male' ? 'male' : 'female'), 'Uses the voices installed on this device')}${fld('Voice inside the MP4', sel('mp4.embed', [{ v: '1', t: 'Yes: speak the script in the video' }, { v: '0', t: 'No: music and captions only' }], o.embed === '0' ? '0' : '1'), 'Open-source Kokoro voice made on your device: about 100 MB the first time, several minutes to make, two spoken lines per slide')}${fld('Background music', sel('mp4.music', [{ v: '1', t: 'On: futuristic, motivational' }, { v: '0', t: 'Off' }], o.music === '0' || o.music === false ? '0' : '1'))}</div><p class="note">The MP4 carries the music and a conversational, persuasive script as captions. Choose <b>Voice inside the MP4</b> to have the chosen male or female voice (open-source Kokoro, made on your device) speak the script over the music in the downloaded file. It needs a current desktop Chrome or Edge and loads about 100 MB the first time, then speaks a two-line summary per slide. Expect a few minutes. <b>Present with voice</b> uses your device's own voices instead. The download also gives a voice script for the Mac tool in tools/README.md. Voices installed on your device are preferred; if only an online voice exists, your browser may send the spoken text to its maker.</p></details>`; }
 const AM_PROF = 'nvx-am-profile';
 function amProfile() { try { const p = JSON.parse(localStorage.getItem(AM_PROF) || 'null'); return p && p.name && p.email ? p : null; } catch (e) { return null; } }
 function amProfileLine() { const p = amProfile(); return p ? `<p>Prepared by ${esc(p.name)}${p.org ? ', ' + esc(p.org) : ''}</p>` : ''; }
@@ -2091,7 +2106,7 @@ const amOpen = h => h.replace('<details ', '<details open '), amG = C => { const
 function amReport(C) {
   const charts = aaChartSet(C, false), d = new Date().toISOString().slice(0, 10);
   return `<div id="amReport"><div class="am-cover"><div class="eyebrow">NexvoraHub Asset Manager</div><h1>${esc(S.project.name || 'Asset review')} – asset analysis</h1>${amProfileLine()}<p>${esc(C.so.file || '')} · ${f0(C.tot.n)} assets · valuation year ${esc(String(C.yr))} · ${d}</p></div>
-  ${aaOpt('story') ? `<h2>The story</h2>${aaStoryHtml(C, charts)}` : ''}${aaOpt('advice') ? `<h2>Management advice</h2>${aaAdviceHtml(C)}<h2>Short- and long-term projects</h2>${aaProjectsHtml(C)}` : ''}<h2>The analysis</h2>${aaHtml(Object.assign({}, C, { noStory: true }))}</div>`;
+  ${aaOpt('story') ? `<h2>The story</h2>${amBriefHtml(true)}${aaStoryHtml(C, charts)}` : ''}${aaOpt('advice') ? `<h2>Management advice</h2>${aaAdviceHtml(C)}<h2>Short- and long-term projects</h2>${aaProjectsHtml(C)}` : ''}<h2>The analysis</h2>${aaHtml(Object.assign({}, C, { noStory: true }))}</div>`;
 }
 function render() {
   const C = amCalc(), ok = C && !C.error;
@@ -2099,10 +2114,10 @@ function render() {
   const nav = document.getElementById('amNav'); nav.innerHTML = AM_TABS.map(([k, t]) => `<button data-act="tab:${k}" class="${TAB === k ? 'on' : ''}"${!amProfile() || (k !== 'data' && k !== 'compare' && !ok) ? ' disabled' : ''}>${t}</button>`).join('');
   const pj = document.getElementById('amProj'); if (pj && document.activeElement !== pj) pj.value = S.project.name || '';
   const m = document.getElementById('amMain'); let h = '';
-  if (TAB === 'data') h = (ok ? '' : amHero()) + `<div class="am-sheet" style="margin-top:16px">${aaPanel()}${C && C.error ? `<p class="callout">${esc(C.error)}</p>` : ''}${ok ? `<p style="margin-top:14px"><button class="btn primary" data-act="tab:story">Read the story →</button></p>` : ''}</div>`;
+  if (TAB === 'data') h = (ok ? '' : amHero()) + amBriefBox() + `<div class="am-sheet" style="margin-top:16px">${aaPanel()}${C && C.error ? `<p class="callout">${esc(C.error)}</p>` : ''}${ok ? `<p style="margin-top:14px"><button class="btn primary" data-act="tab:story">Read the story →</button></p>` : ''}</div>`;
   else if (TAB === 'compare') h = `<div class="am-sheet">${cmpHtml(ok ? C : null)}</div>`;
   else if (!ok) h = amEmpty('Nothing to show yet');
-  else if (TAB === 'story') h = `<div class="am-sheet"><div class="am-bar"><b>${esc(C.so.file || '')}</b><span class="note">${f0(C.tot.n)} assets${C.cur ? ' · ' + esc(C.cur) : ''}</span></div>${aaStoryHtml(C, aaChartSet(C, false))}</div>`;
+  else if (TAB === 'story') h = `<div class="am-sheet"><div class="am-bar"><b>${esc(C.so.file || '')}</b><span class="note">${f0(C.tot.n)} assets${C.cur ? ' · ' + esc(C.cur) : ''}</span></div>${amBriefHtml()}${aaStoryHtml(C, aaChartSet(C, false))}</div>`;
   else if (TAB === 'analysis') h = `<div class="am-sheet">${aaHtml(Object.assign({}, C, { noStory: true }))}</div>`;
   else if (TAB === 'plan') { const g = amG(C); h = `<div class="am-sheet"><h3 style="margin-top:0">Replacement programme</h3><p class="note">Choose how replacement is delivered – staggered, a percentage of the queue each year, or within a budget cap – and read the cost, backlog, age and energy that follow. Every programme is compared with doing nothing and with replacing assets as they fall due.</p>${amOpen(aaPlanCtl(C))}${aaFinHtml(C, g)}${aaPlanHtml(C, g)}</div>`; }
   else if (TAB === 'standards') h = `<div class="am-sheet"><p class="note">Set the jurisdiction for each country, decide whether each obligation applies and record the evidence. Each decision, and each design life entered with its source, replaces an assumption in the analysis.</p>${aaCompHtml(C, true)}</div>`;
