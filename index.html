@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; media-src 'none'; script-src 'sha256-pvroGio4+ciWpfnK4O+MKaLzLswsbdqJOxEgNr7ue7Y=' 'sha256-68TBggQtiMDmDdysuD/leNOVtPl90vHtQuJnUev5tXM=' 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' blob: data: https://mookehfmbvifgteypulc.supabase.co; base-uri 'none'; object-src 'none'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; media-src 'none'; script-src 'sha256-amSFM5sNPbuTuzh1jhbNZ1FJrKmvoS78GkkWdhTx8tE=' 'sha256-68TBggQtiMDmDdysuD/leNOVtPl90vHtQuJnUev5tXM=' 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' blob: data: https://mookehfmbvifgteypulc.supabase.co; base-uri 'none'; object-src 'none'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Asset Valuation and Management Tool – NexvoraHub Asset Manager</title>
@@ -1145,7 +1145,7 @@ function aaCalc0() {
   P.notes.forEach(x => notes.push(x));
   return { val, ovd, fc: FC, dir: DIR, nOff, perf: P, so, cfg, yr, res, infl, N, cur, rows, tot, nn, cats, ageP, bands, fit, fitF, wave, outl, lifeDev, nbvDev, absDev, div, single, opp, fnd, notes, ext, imp, repNow, rvr, upR, fullyDep, mTopShare, y0, y1, withAge, zT, rp };
 }
-function aaChartSet(C, ex) {
+function aaChartSet0(C, ex) {
   const W = ex ? 760 : 900, H = ex ? 380 : 340, fs = ex ? 15 : 12, base = { w: W, h: H, fs, ex }, out = [], c = C.cur;
   const add = (id, title, cap, o) => out.push({ id, title, cap, w: W, h: H, svg: mtrChart({ ...base, ...o, title }) });
   const top = C.cats.slice(0, 8), sh = (s, n) => pxCut(s, n);
@@ -1221,7 +1221,7 @@ async function aaPptx(C) {
   await amPhotoSlides(mk, frame, pic, png, slides);
   if (aaOpt('story')) { const s = mk(), ST = aaStory(C); frame(s, 'The story in brief', 'Each line is built from the figures in this analysis');
     s.sh.push(pxTable(s.nid(), 0.5, 1.5, [2.8, 9.5], [['Chapter', 'What the data says'], ...ST.map(c => [pxCut(c.title, 34), pxCut(c.headline, 175)])], 0.62)); slides.push(s); }
-  try { amMethodSlides(C, mk, frame, slides); } catch (e) { console.error(e); }
+  try { amMethodSlides(C, mk, frame, slides, pic); } catch (e) { console.error(e); }
   { const s = mk(); frame(s, 'The asset base', 'Where the value sits and how complete the data is'); pic(s, 'cat', 0.5, 1.5, 8.0, 4.0, 'Value by category');
     s.sh.push(pxText(s.nid(), 8.7, 1.5, 4.2, 4.6, bl([`${f0(C.cats.length)} categories; ${C.cats.slice(0, 3).map(c => `${pxCut(c.k, 22)} ${pct(C.tot.repl ? c.repl / C.tot.repl : 0)}`).join(', ')} of replacement value`, `Average age ${C.withAge.length ? f1(aaMean(C.withAge.map(r => r.age))) : '–'} years against an average design life of ${f1(aaMean(C.rows.map(r => r.life)))}`, `Missing: ${C.nn.year} install years, ${C.nn.cost} costs, ${C.nn.cond} conditions, ${C.nn.life} lives`, C.so.src === 'file' ? `Columns read: ${pxCut(C.so.d.cols.join(', '), 120)}` : 'From the Assets & maintenance register'], 13))); s.sh.push(pxText(s.nid(), 0.5, 5.65, 8.0, 0.9, [{ t: pxCut(cm('cat').cap, 200), sz: 11, c: GREY }])); slides.push(s); }
   if (aaOpt('tech') && (cm('age') || cm('band'))) { const s = mk(); frame(s, 'Trends: age and the cost of keeping assets running', 'How old the network is and what age does to maintenance and reliability');
@@ -1937,7 +1937,7 @@ function aaVerifyChap(C) {
   ];
   return { id: 'verify', title: 'Verification and pricing', headline: head, points: pts.filter(Boolean), chart: null };
 }
-function aaStory(C) { const s = aaStory0(C); try { s.splice(1, 0, aaVerifyChap(C)); } catch (e) { console.error(e); } try { s.splice(2, 0, aaLocChap(C), aaValLocChap(C)); } catch (e) { console.error(e); } try { s.push(aaMethodChap(C), aaStatsChap(C)); } catch (e) { console.error(e); } return s; }
+function aaStory(C) { const s = aaStory0(C); try { s.splice(1, 0, aaVerifyChap(C)); } catch (e) { console.error(e); } try { s.splice(2, 0, aaLocChap(C), aaValLocChap(C)); } catch (e) { console.error(e); } try { s.push(aaMethodChap(C), aaDistChap(C), aaStatsChap(C), aaCompChap(C)); } catch (e) { console.error(e); } return s; }
 function aaExample() { // the built-in example register plus verification and price-basis columns
   const T = aaExample0(); let sd = 4242; const rnd = () => (sd = (sd * 1103515245 + 12345) % 2147483648) / 2147483648, pick = a => a[Math.floor(rnd() * a.length)], yr = new Date().getFullYear();
   T[0].push('Verified (yes/no)', 'Last verified (year)', 'Verified by', 'Price source', 'Price date (year)');
@@ -2133,18 +2133,21 @@ function amOls(x, y) { // y = a + b x: slope, its interval and p-value, R square
 const amSt = new WeakMap();
 const AM_PAIRS = [['repl', 'repl_calc', 'Replacement cost', r => r.repl > 0 ? r.repl : null], ['energy', 'energy', 'Energy use', r => r.x && r.x.energy != null && isFinite(r.x.energy) && r.x.energy >= 0 ? r.x.energy : null], ['maint', 'maint_pct', 'Maintenance as a share of cost', r => r.mr], ['fails', 'failures', 'Failures (12 months)', r => r.fails], ['cond', 'condition', 'Condition rating (1 best, 5 worst)', r => r.hasCond ? r.cond : null], ['gap', 'nbv_gap_pct', 'Recorded book value against calculated, as a share of cost', r => r.dev != null && r.cost > 0 ? r.dev / r.cost : null]];
 function amDrcAlt(C, res, lf, di) { let t = 0; C.rows.forEach(r => { if (r.age == null) return; let repl = r.repl; if (r.replSrc === 'indexed' && di) repl = r.cost * Math.pow(1 + C.infl + di, r.age); if (!(repl > 0)) return; const L = r.life * lf, tt = Math.min(r.age, L); t += repl * (res + (1 - res) * (1 - tt / L)); }); return t; }
+function amDrcAge(C, res, lf, k) { let t = 0; C.rows.forEach(r => { if (r.age == null || !(r.repl > 0)) return; const L = r.life * lf, tt = Math.min(r.age + k, L); t += r.repl * (res + (1 - res) * (1 - tt / L)); }); return t; } // value left after k more years with nothing replaced, today's prices
 function amStats(C) { // all statistics for the loaded register, calculated once
   if (amSt.has(C)) return amSt.get(C); const rows = C.rows, V = [];
   const D = [['Age (years)', 'yrs', r => r.age], ['Design life (years)', 'yrs', r => r.life], ['Share of design life used', '', r => r.af], ['Replacement cost', 'money', r => r.repl > 0 ? r.repl : null], ['Depreciated replacement cost', 'money', r => r.drc], ['Remaining life, condition-adjusted (years)', 'yrs', r => r.remAdj], ['Maintenance as a share of cost', 'pct', r => r.mr], ['Failures (12 months)', '', r => r.fails], ['Condition rating (1 best, 5 worst)', '', r => r.hasCond ? r.cond : null], ['Energy use (as entered)', '', r => r.x && r.x.energy != null && isFinite(r.x.energy) ? r.x.energy : null]];
   const desc = D.map(([label, u, f]) => ({ label, u, d: amDesc(rows.map(f)) }));
-  const pairs = AM_PAIRS.map(([k, col, label, f]) => { const xs = [], ys = []; rows.forEach(r => { const y = f(r); if (r.age != null && y != null && isFinite(y)) { xs.push(r.age); ys.push(y); } }); const c = amCorr(xs, ys), o = c ? amOls(xs, ys) : null; return { k, col, label, n: xs.length, c, o }; });
+  const pairs = AM_PAIRS.map(([k, col, label, f]) => { const xs = [], ys = []; rows.forEach(r => { const y = f(r); if (r.age != null && y != null && isFinite(y)) { xs.push(r.age); ys.push(y); } }); const c = amCorr(xs, ys), o = c ? amOls(xs, ys) : null; return { k, col, label, n: xs.length, c, o, xy: [xs, ys] }; });
   const alt = [['Design lives 20% shorter', C.res, 0.8, 0], ['Design lives 20% longer', C.res, 1.2, 0], ['Residual value 5 points lower', Math.max(0, C.res - 0.05), 1, 0], ['Residual value 5 points higher', Math.min(0.9, C.res + 0.05), 1, 0], ['Cost index 1 point lower', C.res, 1, -0.01], ['Cost index 1 point higher', C.res, 1, 0.01]].map(([label, res, lf, di]) => ({ label, v: amDrcAlt(C, res, lf, di) }));
   const base = amDrcAlt(C, C.res, 1, 0), vs = [base, ...alt.map(a => a.v)];
   const imp = rows.filter(r => r.up != null && r.up < 0), cond45 = rows.filter(r => r.hasCond && r.cond >= 4);
   // worked example: an asset near the median replacement cost with a life from the file, an age inside its life and a purchase cost
   const med = amMed(rows.filter(r => r.repl > 0).map(r => r.repl)); let pool = rows.filter(r => r.age != null && r.age > 0 && r.age < r.life && r.repl > 0 && r.drc != null && r.lifeSrc === 'file' && r.cost > 0); if (!pool.length) pool = rows.filter(r => r.age != null && r.age < r.life && r.repl > 0 && r.drc != null);
   const ex = pool.length ? pool.reduce((b, r) => !b || Math.abs(r.repl - med) < Math.abs(b.repl - med) ? r : b, null) : null;
-  const S0 = { desc, pairs, alt, base, lo: Math.min(...vs), hi: Math.max(...vs), imp, cond45, ex, med };
+  const ages = rows.map(r => r.age).filter(a => a != null); let hist = null; if (ages.length >= 8) { const mx = Math.max(...ages), k = Math.min(12, Math.max(5, Math.ceil(Math.sqrt(ages.length)))), step = Math.max(1, Math.ceil((mx + 1) / k)), nb = Math.ceil((mx + 1) / step), cnt = new Array(nb).fill(0); ages.forEach(a => cnt[Math.min(nb - 1, Math.floor(a / step))]++); hist = { labels: cnt.map((_, i) => step === 1 ? String(i) : `${i * step}–${i * step + step - 1}`), cnt, step }; }
+  const NP = Math.max(1, Math.min(30, C.N || 10)), proj = Array.from({ length: NP + 1 }, (_, k) => ({ year: C.yr + k, mid: amDrcAge(C, C.res, 1, k), short: amDrcAge(C, C.res, 0.8, k), long: amDrcAge(C, C.res, 1.2, k) }));
+  const S0 = { hist, proj, desc, pairs, alt, base, lo: Math.min(...vs), hi: Math.max(...vs), imp, cond45, ex, med };
   amSt.set(C, S0); return S0;
 }
 const amM = (C, v) => v == null || !isFinite(v) ? '–' : `${C.cur || ''}${C.cur ? ' ' : ''}${f0(v)}`;
@@ -2176,21 +2179,45 @@ function aaMethodChap(C) {
     ...AM_STD.map(s => s[0] + ' – ' + s[1] + '.'), AM_STD_NOTE,
     'Python, R and Power BI files that repeat these steps from this register can be downloaded with the Python, R, Power BI and Data CSV buttons on the Reports tab, or are in the Method sheet of the Excel workbook.'
   ];
-  return { id: 'method', title: 'Method: how the values are calculated', headline: `Every asset goes through the same steps (valuation year ${C.yr}, ${bas}, ${pct(C.res, 0)} residual), and the calculation is repeatable outside the app.`, points: pts, chart: null };
+  return { id: 'method', title: 'Method: how the values are calculated', headline: `Every asset goes through the same steps (valuation year ${C.yr}, ${bas}, ${pct(C.res, 0)} residual), and the calculation is repeatable outside the app.`, points: pts, chart: 'mdrc' };
+}
+function aaDistChap(C) {
+  const S0 = amStats(C), m = v => amM(C, v), pts = [], d = k => (S0.desc.find(x => x.label.startsWith(k)) || {}).d, ag = d('Age'), rc = d('Replacement'), dr = d('Depreciated');
+  if (ag) pts.push(`Age: ${f0(ag.n)} assets, mean ${ag.mean.toFixed(1)} years (95% interval ${ag.ci[0].toFixed(1)} to ${ag.ci[1].toFixed(1)}), median ${ag.med.toFixed(1)}, standard deviation ${ag.sd.toFixed(1)}, middle half ${ag.q1.toFixed(1)} to ${ag.q3.toFixed(1)}; ${f0(ag.out)} unusual ages by the 1.5 × IQR rule.`);
+  if (rc) pts.push(`Replacement cost per asset: mean ${m(rc.mean)} (95% interval ${m(rc.ci[0])} to ${m(rc.ci[1])}), median ${m(rc.med)}; ${f0(rc.out)} unusually large or small values${rc.mean > rc.med * 1.3 ? '; the mean is well above the median, so a few large items dominate' : ''}.`);
+  if (dr) pts.push(`Depreciated replacement cost per asset: mean ${m(dr.mean)} (95% interval ${m(dr.ci[0])} to ${m(dr.ci[1])}), median ${m(dr.med)}.`);
+  const h = S0.hist; if (h) { const pk = h.cnt.indexOf(Math.max(...h.cnt)); pts.push(`Histogram: the most common age band is ${h.labels[pk]} years (${f0(h.cnt[pk])} assets, ${pct(h.cnt[pk] / h.cnt.reduce((a, b) => a + b, 0), 0)}).`); }
+  pts.push('A mean with a 95% interval says how precisely the average is known; the median and quartiles describe a typical asset when values are skewed. Outliers are flagged, not removed.');
+  return { id: 'mdist', title: 'Statistics: distribution of age and value', headline: ag ? `Assets are on average ${ag.mean.toFixed(1)} years old (95% interval ${ag.ci[0].toFixed(1)} to ${ag.ci[1].toFixed(1)}) and the histogram shows how the ages are spread.` : 'Too few dated assets to describe their ages.', points: pts, chart: h ? 'mhist' : null };
 }
 function aaStatsChap(C) {
-  const S0 = amStats(C), m = v => amM(C, v), pts = [], d = k => (S0.desc.find(x => x.label.startsWith(k)) || {}).d, ag = d('Age'), rc = d('Replacement'), dr = d('Depreciated');
-  if (ag) pts.push(`Age: ${f0(ag.n)} assets, mean ${ag.mean.toFixed(1)} years (95% interval ${ag.ci[0].toFixed(1)} to ${ag.ci[1].toFixed(1)}), median ${ag.med.toFixed(1)}, standard deviation ${ag.sd.toFixed(1)}, middle half ${ag.q1.toFixed(1)} to ${ag.q3.toFixed(1)}.`);
-  if (rc) pts.push(`Replacement cost per asset: mean ${m(rc.mean)} (95% interval ${m(rc.ci[0])} to ${m(rc.ci[1])}), median ${m(rc.med)}; ${f0(rc.out)} unusually large or small values by the 1.5 × IQR rule${rc.mean > rc.med * 1.3 ? '; the mean is well above the median, so a few large items dominate' : ''}.`);
-  const ok = S0.pairs.filter(p => p.c).sort((a, b) => Math.abs(b.c.r) - Math.abs(a.c.r));
+  const S0 = amStats(C), pts = [], ok = S0.pairs.filter(p => p.c).sort((a, b) => Math.abs(b.c.r) - Math.abs(a.c.r));
   ok.slice(0, 3).forEach(p => pts.push(`Age and ${p.label.toLowerCase()}: r = ${p.c.r.toFixed(2)} (${amStrength(p.c.r)}${p.c.r < 0 ? ', negative' : ''}), n = ${f0(p.n)}, 95% interval ${p.c.lo.toFixed(2)} to ${p.c.hi.toFixed(2)}, p ${amPf(p.c.p)}; each extra year changes it by ${amN(p.o.slope)} (R² = ${p.o.r2 == null ? '–' : p.o.r2.toFixed(2)}).`));
   const miss = S0.pairs.filter(p => !p.c).map(p => p.label.toLowerCase()); if (miss.length) pts.push(`Not in the register or too few values (fewer than 8) to test against age: ${miss.join('; ')}.`);
   if (ok.length) { const w = ok[0]; pts.push(`Reading: ${Math.abs(w.c.r) < 0.1 ? 'the strongest link is negligible, so age alone does not explain these figures' : `age explains about ${pct(w.o.r2 || 0, 0)} of the variation in ${w.label.toLowerCase()}, the rest comes from other factors`}. A correlation is not proof of cause, and with thousands of rows even a tiny r is “significant”, so judge the size of r and R² rather than p alone.`); }
-  pts.push(`Limits: figures describe this register only; missing columns are shown as not in the register, not guessed; skewed values are better judged with the median and the rank correlation (Spearman) given in the workbook; outliers are flagged, not removed.`);
+  pts.push(`Limits: figures describe this register only; missing columns are shown as not in the register, not guessed; skewed values are better judged with the rank correlation (Spearman) given in the workbook.`);
   pts.push(`Impairment-style screen: ${f0(S0.imp.length)} assets carry a value above their depreciated replacement cost${S0.cond45.length ? `, ${f0(S0.cond45.length)} are in poor or very poor condition` : ''}, and ${f0(C.fullyDep.length)} are beyond design life. These are indicators to investigate, not conclusions.`);
-  const head = ok.length ? `The register supports ${ok.length} test${ok.length === 1 ? '' : 's'} of age against other measures; the strongest is age and ${ok[0].label.toLowerCase()} (r = ${ok[0].c.r.toFixed(2)}, ${amStrength(ok[0].c.r)}).` : `Descriptive statistics are given; the register has too few paired values (age with cost, energy, maintenance, failures or condition) to test relationships.`;
-  return { id: 'stats', title: 'Statistics and inference', headline: head, points: pts, chart: null };
+  const head = ok.length ? `The register supports ${ok.length} test${ok.length === 1 ? '' : 's'} of age against other measures; the strongest is age and ${ok[0].label.toLowerCase()} (r = ${ok[0].c.r.toFixed(2)}, ${amStrength(ok[0].c.r)}).` : `The register has too few paired values (age with cost, energy, maintenance, failures or condition) to test relationships.`;
+  return { id: 'stats', title: 'Statistics: correlation and regression', headline: head, points: pts, chart: ok.length ? 'mscat' : null };
 }
+function aaCompChap(C) {
+  const cs = C.cats.slice().sort((a, b) => b.repl - a.repl), tot = cs.reduce((t, x) => t + x.repl, 0), pts = [];
+  if (tot > 0) { cs.slice(0, 4).forEach(x => pts.push(`${x.k}: ${amM(C, x.repl)}, ${pct(x.repl / tot, 1)} of replacement value (${f0(x.n)} assets).`)); const t3 = cs.slice(0, 3).reduce((t, x) => t + x.repl, 0); pts.push(`The three largest categories hold ${pct(t3 / tot, 0)} of the value; ${f0(cs.length)} categories in all.`); }
+  pts.push('Shares are of replacement value at the register’s own prices; they are planning figures, not a valuation.');
+  return { id: 'mcomp', title: 'Where the value sits', headline: tot > 0 ? `${cs[0].k} holds the largest share of replacement value (${pct(cs[0].repl / tot, 0)}).` : 'No replacement values in the register.', points: pts, chart: tot > 0 ? 'mpie' : null };
+}
+function amCharts(C, ex) { // charts for the method chapters; the engine's own list is extended in aaChartSet
+  const W = ex ? 760 : 900, H = ex ? 380 : 340, fs = ex ? 15 : 12, base = { w: W, h: H, fs, ex }, out = [], S0 = amStats(C), c = C.cur;
+  const add = (id, title, cap, o) => out.push({ id, title, cap, w: W, h: H, svg: mtrChart({ ...base, ...o, title }) });
+  add('mdrc', 'Projection: depreciated replacement cost if nothing is replaced', 'Total depreciated replacement cost of the present assets as they age, at today’s prices. The outer lines move every design life 20% shorter or longer. A planning projection, not a forecast of market value.', { labels: S0.proj.map(p => String(p.year)), yT: c, lines: [{ n: 'As calculated', c: '#2f7d4f', v: S0.proj.map(p => Math.round(p.mid)) }, { n: 'Lives 20% shorter', c: '#b0281f', dash: true, v: S0.proj.map(p => Math.round(p.short)) }, { n: 'Lives 20% longer', c: '#4f8fcf', dash: true, v: S0.proj.map(p => Math.round(p.long)) }] });
+  if (S0.hist) add('mhist', 'Histogram: number of assets by age', `Each bar counts the assets in a band of ${S0.hist.step} year${S0.hist.step === 1 ? '' : 's'} of age.`, { labels: S0.hist.labels, yT: 'Assets', bars: [{ n: 'Assets', c: '#4f8fcf', v: S0.hist.cnt }] });
+  const best = S0.pairs.filter(p => p.c).sort((a, b) => Math.abs(b.c.r) - Math.abs(a.c.r))[0];
+  if (best) out.push({ id: 'mscat', title: `Scatter and regression: ${best.label} against age`, cap: `Each dot is an asset; the line is the least-squares fit (slope ${amN(best.o.slope)} per year, R² ${best.o.r2 == null ? '–' : best.o.r2.toFixed(2)}, r = ${best.c.r.toFixed(2)}). Correlation is not causation.`, w: W, h: H, svg: aaScatter({ ...base, title: 'Scatter', pts: best.xy[0].map((x, i) => [x, best.xy[1][i]]), fit: { slope: best.o.slope, icpt: best.o.icpt, r2: best.o.r2 || 0 }, xT: 'Age (years)', yT: best.label, xU: 'year of age' }) });
+  const cs = C.cats.slice().sort((a, b) => b.repl - a.repl), tot = cs.reduce((t, x) => t + x.repl, 0);
+  if (tot > 0) out.push({ id: 'mpie', title: 'Pie: replacement value by category', cap: 'Share of the total replacement value in each category (largest eight, the rest grouped).', w: W, h: H, svg: aaDonut({ ...base, title: 'Pie', items: cs.map(x => ({ n: x.k, v: x.repl })), center: [mtrK(tot), c + ' replacement value'] }) });
+  return out;
+}
+function aaChartSet(C, ex) { const out = aaChartSet0(C, ex); try { out.push(...amCharts(C, ex)); } catch (e) { console.error(e); } return out; }
 // ---------- reproducible files: data (CSV), Python, R, Power BI ----------
 const amCsvCell = v => { if (v == null || (typeof v === 'number' && !isFinite(v))) return ''; const s = typeof v === 'number' ? String(Math.round(v * 1e6) / 1e6) : String(v); return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
 function amCsv(C) {
@@ -2424,18 +2451,23 @@ function amMethodSheets(C) {
     [B(1, 'Worked example from this register')], ...(ex.length ? ex.map(l => [l]) : [['No asset has the age, life and price needed.']]), [],
     [B(1, 'Case'), B(1, 'Total depreciated replacement cost ' + cur), B(1, 'Change')], ['As calculated', num(S0.base), ''], ...S0.alt.map(a => [a.label, num(a.v), S0.base ? B(3, (a.v - S0.base) / S0.base) : '']), ['A planning range from one change at a time, not a confidence interval'], [],
     [B(1, 'Impairment-style screen'), B(1, 'Assets')], ['Carrying value above depreciated replacement cost', S0.imp.length], ['Condition 4 or 5', S0.cond45.length], ['Beyond design life', C.fullyDep.length], [],
+    [B(1, 'Projection: depreciated replacement cost if nothing is replaced, today\u2019s prices ' + cur)], ['Year', 'As calculated', 'Lives 20% shorter', 'Lives 20% longer'].map(t => B(1, t)), ...S0.proj.map(p => [p.year, num(p.mid), num(p.short), num(p.long)]), [],
+    ...(S0.hist ? [[B(1, 'Histogram of asset age')], ['Age band (years)', 'Assets'].map(t => B(1, t)), ...S0.hist.labels.map((l, i) => [l, S0.hist.cnt[i]]), []] : []),
     [B(1, 'Descriptive statistics')], AM_DH.map(t => B(1, t)), ...R.desc, [], [B(1, 'Correlation and regression against age')], AM_PH.map(t => B(1, t)), ...R.pairs, [],
     ['Residual checks (regression of each measure on age)', 'n', 'Residual std error', 'Skew', 'Excess kurtosis', 'Residuals beyond 3 std errors'].map(t => B(1, t)), ...S0.pairs.filter(p => p.o).map(p => [p.label, p.o.n, num(p.o.rse), num(p.o.skew), num(p.o.kurt), p.o.big]), [],
     ['Reading these: correlation is not causation; with thousands of rows a tiny r is still significant, so judge r and R²; missing columns are shown as not in the register; outliers are flagged, not removed.']] };
   const sc = { name: 'Method scripts', rows: [[B(2, 'Scripts that repeat this analysis (save the Data CSV beside them; download them from the Reports tab)')], [], [B(1, 'Python (pandas, scipy, statsmodels)')], ...lines(amPy(C)), [], [B(1, 'R (base R)')], ...lines(amR(C)), [], [B(1, 'Power BI (Power Query and DAX)')], ...lines(amPbi(C))] };
   return [meth, sc];
 }
-function amMethodSlides(C, mk, frame, slides) { // used by the PowerPoint builder
+function amMethodSlides(C, mk, frame, slides, pic) { // used by the PowerPoint builder
   const S0 = amStats(C), R = amStatRows(C), m = v => amM(C, v), s = mk(), ex = amExLines(C);
   frame(s, 'Method: how the values are calculated', `Valuation year ${C.yr}, ${C.cfg.method === 'RB' ? 'reducing balance' : 'straight line'}, ${pct(C.res, 0)} residual`);
   s.sh.push(pxTable(s.nid(), 0.5, 1.5, [2.6, 5.6, 4.1], [['Step', 'Calculation', 'Standard it follows (wording only)'], ['Replacement cost', `recorded price, else cost × (1 + ${(C.infl * 100).toFixed(1)}%)^age`, 'IVS 105 cost approach'], ['Depreciation', `${C.cfg.method === 'RB' ? 'reducing balance' : 'straight line'} to ${pct(C.res, 0)} residual`, 'IAS 16 / IPSAS 17'], ['Depreciated replacement cost', 'replacement × (residual + (1 − residual) × (1 − age ÷ life))', 'IVS 105'], ['Revaluation difference', 'depreciated replacement cost − carrying value', 'IAS 16 / IPSAS 17'], ['Impairment indicator', `carrying value above DRC: ${f0(S0.imp.length)} assets`, 'IAS 36'], ['Remaining life', 'min(life − age, life × condition factor)', 'ISO 55000']], 0.5));
   s.sh.push(pxText(s.nid(), 0.5, 5.2, 12.3, 1.7, [{ t: pxCut(ex[1] ? 'Worked example – ' + ex[0] + ' ' + ex[3] + ' ' + ex[4] : 'No asset has the age, life and price needed for a worked example.', 420), sz: 12, after: 6 }, { t: `Total depreciated replacement cost ${m(S0.base)}; ${m(S0.lo)} to ${m(S0.hi)} when lives ±20%, residual ±5 points and cost index ±1 point change one at a time (a planning range, not a confidence interval). ${AM_STD_NOTE}`, sz: 11, c: '5B6662' }]));
   slides.push(s);
+  const ch2 = (title, sub, a, b) => { const q = mk(); frame(q, title, sub); pic(q, a, 0.5, 1.6, 6.0, 3.0, a); pic(q, b, 6.85, 1.6, 6.0, 3.0, b); return q; };
+  const q1 = ch2('Projection and distribution', 'Value left as assets age, and how their ages are spread', 'mdrc', 'mhist'); q1.sh.push(pxText(q1.nid(), 0.5, 4.8, 12.3, 1.8, [{ t: `If nothing is replaced, depreciated replacement cost falls from ${m(S0.proj[0].mid)} to ${m(S0.proj[S0.proj.length - 1].mid)} in ${S0.proj.length - 1} years at today’s prices (${m(S0.proj[S0.proj.length - 1].short)} to ${m(S0.proj[S0.proj.length - 1].long)} with lives 20% shorter or longer).`, sz: 13, after: 6 }, { t: 'The histogram counts assets by age band; the mean age with its 95% interval and the median are on the next slides. A planning projection, not a forecast of market value.', sz: 12, c: '5B6662' }])); slides.push(q1);
+  const q2 = ch2('Relationship with age and where the value sits', 'Scatter with fitted regression line, and share of replacement value by category', 'mscat', 'mpie'); q2.sh.push(pxText(q2.nid(), 0.5, 4.8, 12.3, 1.8, [{ t: 'Each dot is an asset and the line is the least-squares fit; the slope, R² and p-value are in the table that follows. Correlation is not causation.', sz: 13, after: 6 }, { t: 'The pie shows which categories carry the replacement value, at the register’s own prices.', sz: 12, c: '5B6662' }])); slides.push(q2);
   const t = mk(); frame(t, 'Statistics from the register', 'Correlation and simple regression against age; figures are calculated from the loaded register');
   const rows = [['Relationship with age', 'n', 'Pearson r', '95% interval', 'p', 'Slope per year', 'R²', 'Size']];
   S0.pairs.forEach((p, i) => rows.push(p.c ? [pxCut(p.label, 36), f0(p.n), p.c.r.toFixed(2), `${p.c.lo.toFixed(2)} to ${p.c.hi.toFixed(2)}`, amPf(p.c.p), amN(p.o.slope), p.o.r2 == null ? '–' : p.o.r2.toFixed(2), amStrength(p.c.r)] : [pxCut(p.label, 36), '–', 'not in the register', '', '', '', '', '']));
