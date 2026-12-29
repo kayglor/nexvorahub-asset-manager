@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; media-src 'none'; script-src 'sha256-VVrycOy/H8di/rpuyOc5Al+vNBEcrBn4LtuFrlYhogg=' 'sha256-68TBggQtiMDmDdysuD/leNOVtPl90vHtQuJnUev5tXM=' 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' blob: data: https://api.anthropic.com https://mookehfmbvifgteypulc.supabase.co; base-uri 'none'; object-src 'none'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; media-src 'none'; script-src 'sha256-I25PzrGbosIEN43dkboPyOfGillRSl02U+vuRpRw8iY=' 'sha256-68TBggQtiMDmDdysuD/leNOVtPl90vHtQuJnUev5tXM=' 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' blob: data: https://api.anthropic.com https://mookehfmbvifgteypulc.supabase.co; base-uri 'none'; object-src 'none'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Asset Valuation and Management Tool – NexvoraHub Asset Manager</title>
@@ -1841,6 +1841,7 @@ async function aaPptx(C) {
     [['Replacement value', `${cur}${cur ? ' ' : ''}${f0(C.tot.repl)}`, `${f0(C.cats.length)} categories`], ['Carrying value', C.tot.nbv ? `${cur}${cur ? ' ' : ''}${f0(C.tot.nbv)}` : '–', C.tot.cost ? `${pct(C.tot.nbv / C.tot.cost)} of cost` : ''], ['Beyond design life', `${f0(C.fullyDep.length)} assets`, C.withAge.length ? `${pct(C.fullyDep.length / C.withAge.length)} of dated assets` : ''], ['Maintenance a year', C.tot.maint ? `${cur}${cur ? ' ' : ''}${f0(C.tot.maint)}` : '–', C.tot.cost && C.tot.maint ? `${pct(C.tot.maint / C.tot.cost, 1)} of cost` : ''], ['Revaluation difference', C.tot.drc ? `${C.tot.up >= 0 ? '+' : '−'}${cur}${cur ? ' ' : ''}${f0(Math.abs(C.tot.up))}` : '–', 'replacement vs carrying'], ['Opportunities', `${C.opp.length}`, `${C.opp.filter(o => o.pr === 'High').length} high priority`]].forEach((c, i) => card(s, i, ...c));
     s.sh.push(pxText(s.nid(), 0.5, 4.55, 12.3, 2.4, bl(C.fnd.slice(0, 4).map(f => pxCut(f[1], 230)), 13))); slides.push(s); }
   await amPhotoSlides(mk, frame, pic, png, slides);
+  try { await amStoryPptx(C, mk, frame, slides, pic, png); } catch (e) { console.error(e); }
   if (aaOpt('story')) { const s = mk(), ST = aaStory(C); frame(s, 'The story in brief', 'Each line is built from the figures in this analysis');
     s.sh.push(pxTable(s.nid(), 0.5, 1.5, [2.8, 9.5], [['Chapter', 'What the data says'], ...ST.map(c => [pxCut(c.title, 34), pxCut(c.headline, 175)])], 0.62)); slides.push(s); }
   try { amMethodSlides(C, mk, frame, slides, pic); } catch (e) { console.error(e); }
@@ -3203,17 +3204,20 @@ function aaAct(act, b) {
 /* ---------- MP4 presentation: slides drawn on a canvas, encoded in the browser (WebCodecs, H.264) and muxed into an MP4 file. No server, no library, no audio. ---------- */
 const MP4_W = 1280, MP4_H = 720;
 /* Public-domain / CC0 photos from Wikimedia Commons, stored in photos/ (details in photos/credits.json); [file, author, licence] */
-const AM_PHOTOS = [["p1.jpg", "DOE/National Renewable Energy Laboratory (NREL)", "public domain"], ["p2.jpg", "ENERGY.GOV", "public domain"], ["p3.jpg", "Theodore Christopher", "CC0"], ["p4.jpg", "Rsparks3", "CC0"], ["p5.jpg", "Rsparks3", "CC0"], ["p6.jpg", "Novoklimov", "CC0"], ["p7.jpg", "Derrick Coetzee from Berkeley, CA, USA", "CC0"], ["p8.jpg", "Dennis Schroeder - NREL Photographer", "public domain"], ["p9.jpg", "Tom-bna", "CC0"], ["p10.jpg", "Photo by Dennis Schroeder – ENERGY.GOV", "public domain"], ["p11.jpg", "PtiBzh", "CC0"], ["p12.jpg", "Community Archives", "public domain"], ["p13.jpg", "Brandonrush", "CC0"], ["p14.jpg", "Carol M. Highsmith", "public domain"], ["p15.jpg", "Rsparks3", "CC0"], ["p16.jpg", "Mottezen", "CC0"], ["p17.jpg", "Marlith", "public domain"], ["p18.jpg", "Carol M. Highsmith", "public domain"], ["p19.jpg", "Carol M. Highsmith", "public domain"], ["p20.jpg", "Jebulon", "CC0"]], AM_PH_CHAP = [13, 3, 17, 7, 15, 2, 19, 18, 8, 9, 10, 4, 14, 16, 5, 11];
+const AM_PHOTOS = [["p1.jpg", "DOE/National Renewable Energy Laboratory (NREL)", "public domain"], ["p2.jpg", "ENERGY.GOV", "public domain"], ["p3.jpg", "Theodore Christopher", "CC0"], ["p4.jpg", "Rsparks3", "CC0"], ["p5.jpg", "Rsparks3", "CC0"], ["p6.jpg", "Novoklimov", "CC0"], ["p7.jpg", "Derrick Coetzee from Berkeley, CA, USA", "CC0"], ["p8.jpg", "Dennis Schroeder - NREL Photographer", "public domain"], ["p9.jpg", "Tom-bna", "CC0"], ["p10.jpg", "Photo by Dennis Schroeder – ENERGY.GOV", "public domain"], ["p11.jpg", "PtiBzh", "CC0"], ["p12.jpg", "Community Archives", "public domain"], ["p13.jpg", "Brandonrush", "CC0"], ["p14.jpg", "Carol M. Highsmith", "public domain"], ["p15.jpg", "Rsparks3", "CC0"], ["p16.jpg", "Mottezen", "CC0"], ["p17.jpg", "Marlith", "public domain"], ["p18.jpg", "Carol M. Highsmith", "public domain"], ["p19.jpg", "Carol M. Highsmith", "public domain"], ["p20.jpg", "Jebulon", "CC0"]];
 const amPhCache = {};
-async function mp4Photo(k) { if (k != null && amUpUse()) return mp4UpBitmap(k); if (k == null || !AM_PHOTOS[k]) return null; if (!(k in amPhCache)) { try { const r = await fetch('photos/' + AM_PHOTOS[k][0]); if (!r.ok) throw new Error('missing'); amPhCache[k] = await createImageBitmap(await r.blob()); } catch (e) { amPhCache[k] = null; /* shortcut: no photos when the page is opened from a file; use the hosted site */ } } return amPhCache[k]; }
+async function mp4Photo(k) { if (k != null && amUpUse()) return mp4UpBitmap(k); return amLibPhoto(k); }
+async function amLibPhoto(k) { if (k == null || !AM_PHOTOS[k]) return null; if (!(k in amPhCache)) { try { const r = await fetch('photos/' + AM_PHOTOS[k][0]); if (!r.ok) throw new Error('missing'); amPhCache[k] = await createImageBitmap(await r.blob()); } catch (e) { amPhCache[k] = null; /* shortcut: no photos when the page is opened from a file; use the hosted site */ } } return amPhCache[k]; }
 function mp4Cover(ctx, im, k, x, y, w, h) { const sc = Math.max(w / im.width, h / im.height), sw = w / sc, sh = h / sc; ctx.drawImage(im, (im.width - sw) / 2, (im.height - sh) / 2, sw, sh, x, y, w, h); if (amUpUse()) { const cap = mp4UpCaption(k); if (cap) { ctx.font = '400 14px Barlow, Arial, sans-serif'; ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.fillRect(x, y + h - 24, w, 24); ctx.fillStyle = '#fff'; ctx.fillText(cap.length > 64 ? cap.slice(0, 63) + '…' : cap, x + 8, y + h - 7); } return; } const c = AM_PHOTOS[k]; ctx.font = '400 14px Barlow, Arial, sans-serif'; const t = `Photo: ${c[1].replace(/^DOE\/|^U\.S\. /, '')}, ${c[2]} (Commons)`; ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.fillRect(x, y + h - 24, w, 24); ctx.fillStyle = '#fff'; ctx.fillText(t.length > 64 ? t.slice(0, 63) + '…' : t, x + 8, y + h - 7); }
 function mp4Slides(C) {
   const cur = C.cur ? ' · ' + C.cur : '', d = new Date().toISOString().slice(0, 10), pr = amProfile(), story = aaStory(C), charts = aaChartSet(C, true), A = aaAdvice(C), S0 = [];
   S0.push({ kind: 'title', title: S.project.name || 'Asset review', sub: [`${C.so.file || ''}`, `${f0(C.tot.n)} assets${cur} · valuation year ${C.yr} · ${d}`, pr ? 'Prepared by ' + pr.name + (pr.org ? ', ' + pr.org : '') : ''].filter(Boolean) });
-  S0[0].ph = 0; const br = String(S.project.brief || '').trim(); if (br) S0.push({ kind: 'brief', title: 'Background', text: br, ph: 1 });
-  let pk = 0; story.forEach(c => { const f = c.chart ? charts.find(x => x.id === c.chart) : null; S0.push({ kind: 'chap', title: c.title, head: c.headline, pts: c.points.slice(0, 4), chart: f, ph: f ? null : AM_PH_CHAP[pk++ % AM_PH_CHAP.length] }); });
+  const sp = amSubjects(C); S0[0].ph = sp[0]; const br = String(S.project.brief || '').trim(); if (br) S0.push({ kind: 'brief', title: 'Background', text: br, ph: sp[1 % sp.length] });
+  S0.push(amGallerySlide(C), amStorySlide(C, amStorySteps(C)[0]));
+  let pk = 0; story.forEach(c => { const f = c.chart ? charts.find(x => x.id === c.chart) : null; S0.push({ kind: 'chap', title: c.title, head: c.headline, pts: c.points.slice(0, 4), chart: f, ph: f ? null : sp[pk++ % sp.length] }); });
+  S0.push(amStorySlide(C, amStorySteps(C)[1]));
   const items = A.items.slice(0, 6); if (items.length) S0.push({ kind: 'list', title: 'What to do first', rows: items.map(x => ({ h: x.title, t: (x.act || x.why || '') })) });
-  S0.push({ kind: 'end', ph: 4, title: 'Next steps', sub: ['Figures are planning estimates from the data supplied, not a certified valuation.', 'Enquiries: info@nexvorahubconnection.com', 'NexvoraHub Asset Manager'] });
+  S0.push({ kind: 'end', ph: sp[0], title: 'Next steps', sub: ['Figures are planning estimates from the data supplied, not a certified valuation.', 'Enquiries: info@nexvorahubconnection.com', 'NexvoraHub Asset Manager'] });
   return S0;
 }
 function mp4Wrap(ctx, text, maxW) { const w = String(text || '').split(/\s+/), lines = []; let l = ''; w.forEach(x => { const t = l ? l + ' ' + x : x; if (ctx.measureText(t).width > maxW && l) { lines.push(l); l = x; } else l = t; }); if (l) lines.push(l); return lines; }
@@ -3223,7 +3227,8 @@ async function mp4Draw(ctx, sl, i, n) {
   const ACC = '#b8431b', INK = '#1b2220', MUT = '#5b6761'; ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, MP4_W, MP4_H);
   const foot = () => { ctx.fillStyle = MUT; ctx.font = '500 18px Barlow, Arial, sans-serif'; ctx.textAlign = 'left'; ctx.fillText('NexvoraHub Asset Manager', 60, MP4_H - 28); ctx.textAlign = 'right'; ctx.fillText(`${i + 1} / ${n}`, MP4_W - 60, MP4_H - 28); ctx.textAlign = 'left'; };
   const im = await mp4Photo(sl.ph);
-  if (sl.kind === 'title' || sl.kind === 'end') {
+  if (sl.kind === 'gallery' || sl.kind === 'flow') await amStoryDraw(ctx, sl);
+  else if (sl.kind === 'title' || sl.kind === 'end') {
     const pw = im ? 500 : 0; ctx.fillStyle = ACC; ctx.fillRect(0, 0, MP4_W, 18); if (im) mp4Cover(ctx, im, sl.ph, MP4_W - pw, 18, pw, MP4_H - 18); ctx.fillStyle = MUT; ctx.font = '600 26px "Barlow Condensed", Arial, sans-serif'; ctx.fillText(sl.kind === 'title' ? 'ASSET ANALYSIS' : 'NEXVORAHUB ASSET MANAGER', 80, 190);
     const t = mp4Fit(ctx, sl.title, MP4_W - 160 - pw, 200, 84, 40, 700, 1.1); ctx.fillStyle = INK; t.lines.forEach((l, k) => ctx.fillText(l, 80, 270 + k * t.s * 1.1));
     ctx.font = '400 28px Barlow, Arial, sans-serif'; ctx.fillStyle = MUT; let y = 290 + t.lines.length * t.s * 1.1 + 20; sl.sub.forEach(s2 => { mp4Wrap(ctx, s2, MP4_W - 160 - pw).forEach(l => { ctx.fillText(l, 80, y); y += 40; }); });
@@ -3253,6 +3258,7 @@ function mp4Script(slides, C) {
   const low = t => String(t || '').replace(/^(\w)/, c => c.toLowerCase()), dot = t => String(t || '').replace(/[.\s]+$/, '') + '.';
   const OPEN = t => ['Let\'s take a look at ' + low(t) + '. I think you will find it useful.', 'Now, here is something good to know: ' + low(t) + '.', 'This next part is where it gets interesting: ' + low(t) + '.', 'Let\'s see what your data says about ' + low(t) + '.', 'Here is a clear view of ' + low(t) + '.'], BRIDGE = ['And here is what sits behind that.', 'The detail is worth a look, so let me show you.', 'Here is why that matters.'], CLOSE = ['That gives us a solid picture to build on.', 'Good, that is a helpful foundation for what comes next.', 'And that points us toward some clear next steps.', 'The more we see, the easier the decisions become.'];
   slides.forEach((sl, i) => {
+    if (sl.kind === 'gallery' || sl.kind === 'flow') return; // these slides carry their own lines
     if (sl.kind === 'title') sl.say = ['Hello, and welcome! I am glad you are here.', 'In the next few minutes, I will walk you through what your asset data is telling us: what you own, what it is worth, and how to make the most of it.', `This review covers ${f0(C.tot.n)} assets, valued in ${C.yr}, and there is a lot we can work with.`, 'Let\'s get started!'];
     else if (sl.kind === 'brief') sl.say = ['Before we look at the numbers, here is a little background.', ...(String(sl.text).match(/[^.!?]+[.!?]+|[^.!?]+$/g) || []).map(x => x.trim()).filter(Boolean).slice(0, 4)];
     else if (sl.kind === 'chap') sl.say = [OPEN(sl.title)[i % 5], dot(sl.head), ...(sl.pts.length ? [BRIDGE[i % 3]] : []), ...sl.pts.slice(0, 2).map(dot), CLOSE[i % 4]];
@@ -3323,14 +3329,14 @@ async function mp4Audio(buf) { // AAC-LC through WebCodecs, or null when this br
   const L = buf.getChannelData(0), R = buf.getChannelData(1), N = buf.length, step = 8192; for (let i = 0; i < N; i += step) { const m = Math.min(step, N - i), d = new Float32Array(m * 2); d.set(L.subarray(i, i + m), 0); d.set(R.subarray(i, i + m), m); const ad = new AudioData({ format: 'f32-planar', sampleRate: sr, numberOfFrames: m, numberOfChannels: 2, timestamp: Math.round(i / sr * 1e6), data: d }); enc.encode(ad); ad.close(); if (enc.encodeQueueSize > 16) await new Promise(r => setTimeout(r, 0)); if (err) return null; }
   await enc.flush(); enc.close(); if (err || !desc || !out.length) return null; return { samples: out, desc, sr, ch: 2, frames: out.length * 1024 };
 }
-const AM_VOICES = [['af_sky', 'Sky – female, closest to your voice sample (default)'], ['af_bella', 'Bella – female, bright'], ['af_sarah', 'Sarah – female, friendly'], ['af_nicole', 'Nicole – female, calm'], ['af_heart', 'Heart – female, warm'], ['am_fenrir', 'Fenrir – male, closest to your voice sample (default)'], ['am_adam', 'Adam – male, deep'], ['am_liam', 'Liam – male, easy'], ['am_puck', 'Puck – male, lively'], ['am_michael', 'Michael – male, steady']]; // the voice files are in tts/models/…/voices
+const AM_VOICES = [['af_heart', 'Heart – warm female presenter (default)'], ['af_sky', 'Sky – female, light'], ['af_bella', 'Bella – female, bright'], ['af_sarah', 'Sarah – female, friendly'], ['af_nicole', 'Nicole – female, calm'], ['am_fenrir', 'Fenrir – male, closest to your voice sample (default)'], ['am_adam', 'Adam – male, deep'], ['am_liam', 'Liam – male, easy'], ['am_puck', 'Puck – male, lively'], ['am_michael', 'Michael – male, steady']]; // the voice files are in tts/models/…/voices
 /* ---------- voice inside the MP4: Kokoro-82M (Apache-2.0) text-to-speech, self-hosted in /tts and run in this browser ---------- */
 let mp4TtsId = 0;
 function mp4Say(w, texts, voice) { // one slide's lines, spoken in worker w; resolves to the clips
   return new Promise((res, rej) => {
     const id = ++mp4TtsId, clips = []; let sr = 24000;
     const on = ev => { const d = ev.data; if (d.id !== id) return; if (d.err) { w.removeEventListener('message', on); rej(new Error(d.err)); } else if (d.done) { w.removeEventListener('message', on); res({ clips, sr }); } else { clips.push(d.audio); sr = d.sr; } };
-    w.addEventListener('message', on); w.onerror = e => rej(new Error(e.message || 'voice worker failed')); w.postMessage({ id, texts, voice, speed: 1.07 });
+    w.addEventListener('message', on); w.onerror = e => rej(new Error(e.message || 'voice worker failed')); w.postMessage({ id, texts, voice, speed: 1.0 });
   });
 }
 async function mp4Speak(slides, voice, progress) { // up to 3 workers (one CPU thread each) share the slides; shortcut: no more, each holds ~300 MB
@@ -3355,7 +3361,7 @@ async function amMp4(C, progress, opt) {
   if (!cfg) throw new Error('This browser has no H.264 video encoder. Use a current Chrome, Edge or Safari.');
   const out = []; let desc = null, err = null; const enc = new VideoEncoder({ output: (ch, meta) => { const d = new Uint8Array(ch.byteLength); ch.copyTo(d); out.push({ data: d, key: ch.type === 'key' }); if (meta && meta.decoderConfig && meta.decoderConfig.description) desc = mp4Desc(meta.decoderConfig.description); }, error: e => { err = e; } });
   if (opt.embed !== '0' && !opt.slides) slides.forEach(sl => { sl.say = sl.say.slice(0, sl.kind === 'brief' ? 5 : 2); }); // executive-summary length: on-device speech runs slower than real time
-  let vc = null, noVoice = false; if (opt.embed !== '0') { try { vc = await mp4Speak(slides, (AM_VOICES.some(x => x[0] === opt.vid) ? opt.vid : opt.voice === 'male' ? 'am_fenrir' : 'af_sky'), progress); } catch (e) { console.error(e); noVoice = true; } }
+  let vc = null, noVoice = false; if (opt.embed !== '0') { try { vc = await mp4Speak(slides, (AM_VOICES.some(x => x[0] === opt.vid) ? opt.vid : opt.voice === 'male' ? 'am_fenrir' : 'af_heart'), progress); } catch (e) { console.error(e); noVoice = true; } }
   enc.configure(cfg); let ts = 0; const durs = slides.map((sl, i) => vc ? Math.max(mp4Dur(sl), Math.ceil(vc[i].len + 1.5)) : mp4Dur(sl)), total = durs.reduce((a, b) => a + b, 0);
   for (let i = 0; i < slides.length; i++) {
     if (progress) progress('slide', i + 1, slides.length); await mp4Draw(bx, slides[i], i, slides.length);
@@ -3395,11 +3401,95 @@ async function amDownloadMp4(quick) { // quick: music and captions only, ready i
 
 async function amVoiceState() { const el = document.getElementById('amVs'); if (!el) return; let ready = false; try { ready = !!(self.caches && (await (await caches.open('nvx-tts-model-v1')).keys()).length); } catch (e) { /* unknown */ } el.textContent = ready ? 'Voice model: already on this device, so the voice starts at once.' : 'Voice model: not downloaded yet (about 100 MB, once, only if you make a video with voice).'; }
 
+/* ---------- picture story: photos matched to the asset type, an asset gallery and two process flows (video, live show and PowerPoint) ---------- */
+/* [category pattern, indices into AM_PHOTOS]; first match wins. A category with no match gets a plain tile, never an unrelated picture. */
+const AM_SUBJECTS = [
+  [/waste ?water|sewage|drainage|effluent/i, [15]], [/water|pump|pipe/i, [12]],
+  [/generator|genset|standby/i, [3]], [/solar|photovoltaic|\bpv\b/i, [7, 8]], [/wind/i, [9]],
+  [/transformer|substation/i, [10, 11]], [/switch|electric|distribution|\bups\b|power|cable/i, [5]],
+  [/cooling tower/i, [14]], [/chill|cool|hvac|air.?condition|mechanical|refriger/i, [14, 13]],
+  [/server|\bit\b|ict|network|comput|storage/i, [6, 1]], [/data ?cent/i, [0, 2]],
+  [/street ?light|road|highway/i, [16]], [/flood ?light/i, [19]], [/light|luminaire/i, [18]],
+  [/roof/i, [4]], [/build|office|property|fabric|civil|structur|estate/i, [17]]
+];
+const amPhotoFor = name => { const m = AM_SUBJECTS.find(x => x[0].test(String(name || ''))); return m ? m[1][0] : null; };
+const amTopCats = C => C.cats.slice().sort((a, b) => b.repl - a.repl).slice(0, 6);
+function amSubjects(C) { const out = []; amTopCats(C).forEach(c => { const m = AM_SUBJECTS.find(x => x[0].test(c.k)); if (m) m[1].forEach(i => { if (!out.includes(i)) out.push(i); }); }); return out.length ? out : [17]; }
+const amOwnFor = k => amUP.find(p => { const m = AM_SUBJECTS.find(x => x[0].test(k)); return m && m[0].test(p.cap + ' ' + p.name); }) || null;
+function amStorySteps(C) {
+  const cur = C.cur ? C.cur + ' ' : '', gap = C.nn.year + C.nn.cost + C.nn.cond, R = aaRisk(C), w = C.wave[0];
+  return [
+    { id: 'flow', title: 'From asset register to decisions', steps: [['Register', `${f0(C.tot.n)} assets`], ['Data check', gap ? `${f0(gap)} gaps to fill` : 'no gaps found'], ['Valuation', `${cur}${f0(C.tot.repl)} to replace`], ['Risk', `${f0(R.hi.length)} high risk`], ['Plan', w ? `${f0(w.n)} due now` : 'none due now']] },
+    { id: 'cycle', title: 'The asset life cycle: where yours stand', loop: true, steps: [['Acquire', `${f0(C.tot.n)} assets held`], ['Operate and maintain', C.tot.maint ? `${cur}${f0(C.tot.maint)} a year` : 'cost not recorded'], ['Assess', `${f0(C.fullyDep.length)} beyond design life`], ['Renew or retire', w ? `${cur}${f0(w.v)} due now` : 'nothing due now']] }
+  ];
+}
+function amStorySlide(C, f) {
+  return { kind: 'flow', title: f.title, steps: f.steps, loop: !!f.loop, say: [
+    f.loop ? 'Every asset has a life story: it is bought, looked after, checked, and one day renewed.' : 'Here is the journey your data takes, one step at a time.',
+    f.steps.map(s => `${s[0]}: ${s[1]}`).join('. ') + '.', f.loop ? 'Knowing where each one stands helps you act at the right time.' : 'Each step builds on the one before it.'] };
+}
+function amGallerySlide(C) {
+  const items = amTopCats(C).map(c => ({ name: c.k, ph: amPhotoFor(c.k), own: amOwnFor(c.k), n: c.rows.length, v: (C.cur ? C.cur + ' ' : '') + f0(c.repl) }));
+  return { kind: 'gallery', title: 'What you own', items, say: ['Let me show you what you own.', `The largest groups by replacement value are ${items.slice(0, 3).map(x => `${x.name}, with ${x.n} asset${x.n === 1 ? '' : 's'}`).join('; ')}.`, 'Keep these pictures in mind as we go through the figures.'] };
+}
+const amCredit = k => `${AM_PHOTOS[k][1].replace(/^DOE\/|^U\.S\. /, '')}, ${AM_PHOTOS[k][2]}`;
+async function amStoryDraw(ctx, sl) {
+  const ACC = '#b8431b', INK = '#1b2220', MUT = '#5b6761', TILE = '#f1f3ef';
+  ctx.fillStyle = ACC; ctx.fillRect(0, 0, MP4_W, 12); ctx.fillStyle = INK; ctx.font = '700 46px "Barlow Condensed", Arial, sans-serif'; ctx.fillText(sl.title, 60, 80);
+  const text = (t, x, y, w, size, weight, col) => { const f = mp4Fit(ctx, t, w, size * 2.4, size, 12, weight, 1.15); ctx.fillStyle = col; f.lines.slice(0, 2).forEach((l, k) => ctx.fillText(l, x, y + k * f.s * 1.15)); };
+  if (sl.kind === 'gallery') {
+    for (let i = 0; i < sl.items.length; i++) {
+      const it = sl.items[i], x = 60 + (i % 3) * 395, y = 105 + Math.floor(i / 3) * 235, w = 370, h = 150;
+      const im = it.own ? await mp4UpBitmap(amUP.indexOf(it.own)) : it.ph != null ? await amLibPhoto(it.ph) : null;
+      ctx.fillStyle = TILE; ctx.fillRect(x, y, w, h);
+      if (im) { const sc = Math.max(w / im.width, h / im.height), sw = w / sc, sh = h / sc; ctx.drawImage(im, (im.width - sw) / 2, (im.height - sh) / 2, sw, sh, x, y, w, h); } else text(it.name, x + 16, y + 70, w - 32, 30, 700, MUT);
+      text(it.name, x, y + h + 28, w, 24, 700, INK); text(`${it.n} asset${it.n === 1 ? '' : 's'} · ${it.v}`, x, y + h + 56, w, 20, 400, MUT);
+      if (im && !it.own) { ctx.font = '400 11px Barlow, Arial, sans-serif'; ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.fillRect(x, y + h - 16, w, 16); ctx.fillStyle = '#fff'; ctx.fillText('Photo: ' + amCredit(it.ph).slice(0, 55), x + 6, y + h - 4); }
+    }
+    return;
+  }
+  const n = sl.steps.length, gap = 46, w = (MP4_W - 120 - gap * (n - 1)) / n, y = 220, h = 190;
+  sl.steps.forEach((s, i) => {
+    const x = 60 + i * (w + gap); ctx.fillStyle = TILE; ctx.fillRect(x, y, w, h); ctx.fillStyle = ACC; ctx.fillRect(x, y, w, 8);
+    ctx.beginPath(); ctx.arc(x + 34, y + 46, 20, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#fff'; ctx.font = '700 22px Barlow, Arial, sans-serif'; ctx.textAlign = 'center'; ctx.fillText(String(i + 1), x + 34, y + 54); ctx.textAlign = 'left';
+    text(s[0], x + 14, y + 100, w - 28, 26, 700, INK); text(s[1], x + 14, y + 152, w - 28, 22, 400, MUT);
+    if (i < n - 1) { ctx.fillStyle = ACC; const ax = x + w + 10, ay = y + h / 2; ctx.beginPath(); ctx.moveTo(ax, ay - 14); ctx.lineTo(ax + 26, ay); ctx.lineTo(ax, ay + 14); ctx.fill(); }
+  });
+  if (sl.loop) { const x0 = 60 + w / 2, x1 = MP4_W - 60 - w / 2; ctx.strokeStyle = ACC; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(x1, y + h); ctx.lineTo(x1, y + h + 70); ctx.lineTo(x0, y + h + 70); ctx.lineTo(x0, y + h + 14); ctx.stroke(); ctx.fillStyle = ACC; ctx.beginPath(); ctx.moveTo(x0 - 12, y + h + 18); ctx.lineTo(x0, y + h); ctx.lineTo(x0 + 12, y + h + 18); ctx.fill(); ctx.font = '500 20px Barlow, Arial, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('and the cycle begins again', MP4_W / 2, y + h + 100); ctx.textAlign = 'left'; }
+}
+async function amStoryPptx(C, mk, frame, slides, pic, png) { // the same gallery and flows as editable PowerPoint shapes
+  const G = amGallerySlide(C), s = mk(), cred = [];
+  frame(s, G.title, 'The largest asset groups by replacement value');
+  for (let i = 0; i < G.items.length; i++) {
+    const it = G.items[i], x = 0.5 + (i % 3) * 4.15, y = 1.5 + Math.floor(i / 3) * 2.7, w = 3.95, h = 1.85, key = 'sub' + i;
+    png[key] = null;
+    try {
+      const blob = it.own ? it.own.blob : it.ph != null ? await (await fetch('photos/' + AM_PHOTOS[it.ph][0])).blob() : null;
+      if (blob) { // centre-crop to the tile so the picture is not stretched
+        const bm = await createImageBitmap(blob), c = document.createElement('canvas'), sc = Math.max(790 / bm.width, 370 / bm.height); c.width = 790; c.height = 370;
+        c.getContext('2d').drawImage(bm, (790 - bm.width * sc) / 2, (370 - bm.height * sc) / 2, bm.width * sc, bm.height * sc);
+        png[key] = new Uint8Array(await (await new Promise(r => c.toBlob(r, 'image/png'))).arrayBuffer());
+      }
+    } catch (e) { png[key] = null; }
+    if (png[key]) { pic(s, key, x, y, w, h, it.name); if (!it.own) cred.push(`${it.name}: ${amCredit(it.ph)}`); }
+    else s.sh.push(pxText(s.nid(), x, y, w, h, [{ t: it.name, sz: 18, b: true, c: '5B6662', al: 'ctr' }], { fill: 'F1F3EF', anchor: 'ctr' }));
+    s.sh.push(pxText(s.nid(), x, y + h + 0.05, w, 0.65, [{ t: pxCut(it.name, 40), sz: 14, b: true }, { t: `${it.n} asset${it.n === 1 ? '' : 's'} · ${it.v}`, sz: 12, c: '5B6662' }]));
+  }
+  if (cred.length) s.sh.push(pxText(s.nid(), 0.5, 6.75, 12.3, 0.3, [{ t: 'Photos (Wikimedia Commons): ' + pxCut(cred.join('; '), 220), sz: 8, c: '5B6662' }]));
+  slides.push(s);
+  for (const f of amStorySteps(C)) {
+    const t = mk(), n = f.steps.length, gap = 0.4, w = (12.3 - gap * (n - 1)) / n; frame(t, f.title, f.loop ? 'A repeating cycle' : 'Five steps from data to action');
+    f.steps.forEach((st, i) => { const x = 0.5 + i * (w + gap); t.sh.push(pxText(t.nid(), x, 2.4, w, 2.0, [{ t: String(i + 1), sz: 16, b: true, c: 'B9471A', al: 'ctr' }, { t: st[0], sz: 18, b: true, al: 'ctr', after: 6 }, { t: st[1], sz: 13, c: '5B6662', al: 'ctr' }], { fill: 'F6F7F4', line: 'D3D8D2', anchor: 'ctr', pad: 0.1 })); if (i < n - 1) t.sh.push(pxText(t.nid(), x + w, 3.1, gap, 0.6, [{ t: '→', sz: 22, b: true, c: 'B9471A', al: 'ctr' }], { pad: 0 })); });
+    if (f.loop) t.sh.push(pxText(t.nid(), 0.5, 4.7, 12.3, 0.5, [{ t: '↺ Renewal returns the asset to the start of the cycle', sz: 16, c: 'B9471A', al: 'ctr' }]));
+    slides.push(t);
+  }
+}
+
 /*MP4*/
 const AM_BRIEF_HINT = 'Example: This register covers the data centres we operate across the USA and Europe: the electrical, cooling and standby-power assets that keep customer systems running. It was exported from our asset system and is used here to plan repairs and replacements.';
 function amBriefHtml(rep) { const b = String(S.project.brief || '').trim(); if (!b) return amUpGallery(); return `<div class="aa-chap"><h4>Background</h4><p>${esc(b).replace(/\n+/g, '</p><p>')}</p>${rep || amUP.length ? '' : '<figure class="mtr-fig"><img src="photos/p1.jpg" alt="A data centre hall with server racks" style="width:100%;max-height:340px;object-fit:cover" loading="lazy"><figcaption>Photo: DOE/National Renewable Energy Laboratory, public domain, Wikimedia Commons</figcaption></figure>'}</div>` + amUpGallery(); }
 function amBriefBox() { return `<div class="am-sheet" style="margin-bottom:16px"><label><b>Background story</b> <span class="note">(optional, comes before the analysis in the story, report and video)</span><textarea data-p="project.brief" rows="4" maxlength="1500" style="width:100%;margin-top:6px" placeholder="${esc(AM_BRIEF_HINT)}">${esc(S.project.brief || '')}</textarea></label><p class="note" style="margin:6px 0 0">Write what the register is, where it is and why it is being reviewed. Only what you write here is used; nothing is added.</p></div>`; }
-function amVideoCtl() { const o = S.mp4 || {}; setTimeout(amVoiceState, 0); return `<details class="mtr-in aa-np"><summary><b>Video presentation</b> – voice and music</summary><div class="grid">${fld('Voice for the live presentation', sel('mp4.voice', [{ v: 'female', t: 'Female voice' }, { v: 'male', t: 'Male voice' }], o.voice === 'male' ? 'male' : 'female'), 'Uses the voices installed on this device')}${fld('Voice inside the MP4', sel('mp4.embed', [{ v: '1', t: 'Yes: speak the script in the video' }, { v: '0', t: 'No: music and captions only' }], o.embed === '0' ? '0' : '1'), 'Open-source Kokoro voice made on your device: about 100 MB the first time, several minutes to make, two spoken lines per slide')}${fld('Which voice inside the MP4', sel('mp4.vid', AM_VOICES.map(x => ({ v: x[0], t: x[1] })), AM_VOICES.some(x => x[0] === o.vid) ? o.vid : o.voice === 'male' ? 'am_fenrir' : 'af_sky'), 'Ten open-source Kokoro voices; each is about 0.5 MB on top of the voice model')}${fld('Background music', sel('mp4.music', [{ v: '1', t: 'On: futuristic, motivational' }, { v: '0', t: 'Off' }], o.music === '0' || o.music === false ? '0' : '1'))}</div><p class="note" id="amVs"></p><p class="note">The MP4 carries the music and a conversational, persuasive script as captions. Choose <b>Voice inside the MP4</b> to have the chosen male or female voice (open-source Kokoro, made on your device) speak the script over the music in the downloaded file. It needs a current desktop Chrome or Edge and loads about 100 MB the first time, then speaks a two-line summary per slide. Expect a few minutes. <b>Present with voice</b> uses your device's own voices instead. The download also gives a voice script for the Mac tool in tools/README.md. Voices installed on your device are preferred; if only an online voice exists, your browser may send the spoken text to its maker.</p></details>`; }
+function amVideoCtl() { const o = S.mp4 || {}; setTimeout(amVoiceState, 0); return `<details class="mtr-in aa-np"><summary><b>Video presentation</b> – voice and music</summary><div class="grid">${fld('Voice for the live presentation', sel('mp4.voice', [{ v: 'female', t: 'Female voice' }, { v: 'male', t: 'Male voice' }], o.voice === 'male' ? 'male' : 'female'), 'Uses the voices installed on this device')}${fld('Voice inside the MP4', sel('mp4.embed', [{ v: '1', t: 'Yes: speak the script in the video' }, { v: '0', t: 'No: music and captions only' }], o.embed === '0' ? '0' : '1'), 'Open-source Kokoro voice made on your device: about 100 MB the first time, several minutes to make, two spoken lines per slide')}${fld('Which voice inside the MP4', sel('mp4.vid', AM_VOICES.map(x => ({ v: x[0], t: x[1] })), AM_VOICES.some(x => x[0] === o.vid) ? o.vid : o.voice === 'male' ? 'am_fenrir' : 'af_heart'), 'Ten open-source Kokoro voices; each is about 0.5 MB on top of the voice model')}${fld('Background music', sel('mp4.music', [{ v: '1', t: 'On: futuristic, motivational' }, { v: '0', t: 'Off' }], o.music === '0' || o.music === false ? '0' : '1'))}</div><p class="note" id="amVs"></p><p class="note">The MP4 carries the music and a conversational, persuasive script as captions. Choose <b>Voice inside the MP4</b> to have the chosen male or female voice (open-source Kokoro, made on your device) speak the script over the music in the downloaded file. It needs a current desktop Chrome or Edge and loads about 100 MB the first time, then speaks a two-line summary per slide. Expect a few minutes. <b>Present with voice</b> uses your device's own voices instead. The download also gives a voice script for the Mac tool in tools/README.md. Voices installed on your device are preferred; if only an online voice exists, your browser may send the spoken text to its maker.</p></details>`; }
 
 /* ---------- Real accounts: Supabase Auth (email and password) over its REST API; no third-party script is loaded ---------- */
 const AM_SB = { url: 'https://mookehfmbvifgteypulc.supabase.co', key: 'sb_publishable_sIUOQDDqMiYsltQIqfulZg_ZgtoX92D' }, amSbOn = () => /^https:\/\//.test(AM_SB.url), AM_SBK = 'nvx-am-sb';
